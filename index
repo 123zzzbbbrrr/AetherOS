@@ -1626,7 +1626,7 @@
                     <strong>GUST v4 Color &amp; Gradient Adaptation</strong>
                     <span>Experimental: override GUST v4 colors and base gradient with AetherOS theme tokens</span>
                   </div>
-                  <button class="toggle on" id="toggle-gust-color" aria-label="Toggle experimental GUST color adaptation" type="button"></button>
+                  <button class="toggle off" id="toggle-gust-color" aria-label="Toggle experimental GUST color adaptation" type="button"></button>
                 </div>
 
                 <div class="status-note ok" id="expColorStatus">GUST v4 color adaptation: Enabled (Experimental)</div>
