@@ -1,0 +1,4401 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AetherOS</title>
+  <link id="faviconLink" rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/libcurl.js@latest/libcurl_full.js" defer></script>
+  <style>
+    :root {
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --bg-canvas: #090d16;
+      --bg-wallpaper: radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.16), transparent 45%),
+                      radial-gradient(circle at 85% 75%, rgba(129, 140, 248, 0.16), transparent 50%),
+                      linear-gradient(160deg, #070b12 0%, #0d1424 100%);
+      --particle-color: rgba(56, 189, 248, 0.42);
+      --particle-link: rgba(129, 140, 248, 0.14);
+
+      --surface-panel: rgba(15, 23, 42, 0.78);
+      --surface-window: rgba(15, 23, 42, 0.92);
+      --surface-elevated: rgba(30, 41, 59, 0.74);
+      --surface-hover: rgba(51, 65, 85, 0.58);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.30);
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent: #38bdf8;
+      --accent-secondary: #818cf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-contrast: #06131d;
+
+      --danger: #f87171;
+      --warning: #fbbf24;
+      --success: #34d399;
+
+      --shadow-window: 0 24px 60px rgba(0, 0, 0, 0.48), 0 0 0 1px var(--border-subtle);
+      --shadow-dock: 0 16px 40px rgba(0, 0, 0, 0.42), 0 0 0 1px var(--border-subtle);
+      --radius-window: 14px;
+      --radius-control: 9px;
+      --blur: blur(18px);
+    }
+
+    html[data-theme="nordic"] {
+      --bg-canvas: #eef2f6;
+      --bg-wallpaper: radial-gradient(circle at 18% 20%, rgba(14, 165, 233, 0.14), transparent 45%),
+                      radial-gradient(circle at 82% 80%, rgba(16, 185, 129, 0.12), transparent 48%),
+                      linear-gradient(160deg, #f8fafc 0%, #e2e8f0 100%);
+      --particle-color: rgba(2, 132, 199, 0.34);
+      --particle-link: rgba(5, 150, 105, 0.12);
+
+      --surface-panel: rgba(255, 255, 255, 0.78);
+      --surface-window: rgba(255, 255, 255, 0.90);
+      --surface-elevated: rgba(241, 245, 249, 0.90);
+      --surface-hover: rgba(226, 232, 240, 0.85);
+      --border-subtle: rgba(15, 23, 42, 0.10);
+      --border-strong: rgba(15, 23, 42, 0.22);
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --accent: #0284c7;
+      --accent-secondary: #059669;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --accent-contrast: #ffffff;
+
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #059669;
+
+      --shadow-window: 0 22px 50px rgba(15, 23, 42, 0.14), 0 0 0 1px var(--border-subtle);
+      --shadow-dock: 0 14px 32px rgba(15, 23, 42, 0.12), 0 0 0 1px var(--border-subtle);
+    }
+
+    html[data-theme="solaris"] {
+      --bg-canvas: #140f0a;
+      --bg-wallpaper: radial-gradient(circle at 20% 18%, rgba(245, 158, 11, 0.18), transparent 45%),
+                      radial-gradient(circle at 80% 80%, rgba(249, 115, 22, 0.15), transparent 50%),
+                      linear-gradient(160deg, #120d08 0%, #1f160e 100%);
+      --particle-color: rgba(245, 158, 11, 0.42);
+      --particle-link: rgba(249, 115, 22, 0.15);
+
+      --surface-panel: rgba(28, 20, 13, 0.82);
+      --surface-window: rgba(28, 20, 13, 0.93);
+      --surface-elevated: rgba(45, 32, 21, 0.78);
+      --surface-hover: rgba(68, 49, 32, 0.65);
+      --border-subtle: rgba(251, 191, 36, 0.15);
+      --border-strong: rgba(251, 191, 36, 0.28);
+
+      --text-primary: #fef3c7;
+      --text-secondary: #d6b88c;
+      --text-muted: #9c7e56;
+
+      --accent: #f59e0b;
+      --accent-secondary: #f97316;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --accent-contrast: #181007;
+
+      --danger: #f87171;
+      --warning: #fbbf24;
+      --success: #34d399;
+
+      --shadow-window: 0 24px 60px rgba(0, 0, 0, 0.50), 0 0 0 1px var(--border-subtle);
+      --shadow-dock: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--border-subtle);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      letter-spacing: -0.01em;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      transition: background 0.28s ease, color 0.22s ease;
+    }
+
+    .desktop {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-wallpaper);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.25s ease;
+    }
+
+    .bg-canvas.disabled {
+      opacity: 0;
+    }
+
+    .icon {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .icon-lg {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: relative;
+      height: 36px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-panel);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 900;
+      font-size: 12.5px;
+    }
+
+    body.fullscreen-mode .topbar,
+    body.fullscreen-mode .dock-wrapper {
+      display: none;
+    }
+
+    .topbar-left,
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .os-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .os-brand-mark {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .active-app-label {
+      color: var(--text-secondary);
+      padding-left: 10px;
+      border-left: 1px solid var(--border-subtle);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-pill.wifi-online {
+      color: var(--success);
+      border-color: rgba(52, 211, 153, 0.30);
+    }
+
+    .status-pill.wifi-offline {
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    .status-pill.battery-charging {
+      color: var(--success);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .status-pill.battery-low {
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    .battery-fill {
+      fill: currentColor;
+      stroke: none;
+      transition: width 0.3s ease;
+    }
+
+    .charging-bolt {
+      display: none;
+      width: 11px;
+      height: 11px;
+    }
+
+    .status-pill.battery-charging .charging-bolt {
+      display: inline-block;
+    }
+
+    .clock {
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* Workspace & Desktop Shortcuts */
+    .workspace {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    body.fullscreen-mode .workspace {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1200;
+    }
+
+    .desktop-icons {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      display: grid;
+      grid-template-columns: repeat(2, 82px);
+      gap: 10px;
+      z-index: 1;
+    }
+
+    .desktop-shortcut {
+      width: 82px;
+      padding: 10px 6px;
+      border-radius: var(--radius-control);
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      text-align: center;
+      transition: background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+    }
+
+    .desktop-shortcut:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-subtle);
+    }
+
+    .desktop-shortcut.uninstalled {
+      display: none;
+    }
+
+    .desktop-shortcut-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent);
+    }
+
+    /* Windows */
+    .window {
+      position: absolute;
+      min-width: 320px;
+      min-height: 220px;
+      background: var(--surface-window);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-window);
+      box-shadow: var(--shadow-window);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 10;
+      transition: border-color 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .window.open {
+      display: flex;
+    }
+
+    .window.minimized {
+      display: none !important;
+    }
+
+    .window.focused {
+      border-color: var(--border-strong);
+      z-index: 50;
+    }
+
+    .window.maximized {
+      top: 0 !important;
+      left: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 0;
+    }
+
+    .resize-handle {
+      position: absolute;
+      z-index: 30;
+    }
+    .resize-n { top: -3px; left: 8px; right: 8px; height: 6px; cursor: ns-resize; }
+    .resize-s { bottom: -3px; left: 8px; right: 8px; height: 6px; cursor: ns-resize; }
+    .resize-w { left: -3px; top: 8px; bottom: 8px; width: 6px; cursor: ew-resize; }
+    .resize-e { right: -3px; top: 8px; bottom: 8px; width: 6px; cursor: ew-resize; }
+    .resize-nw { top: -4px; left: -4px; width: 10px; height: 10px; cursor: nwse-resize; }
+    .resize-ne { top: -4px; right: -4px; width: 10px; height: 10px; cursor: nesw-resize; }
+    .resize-sw { bottom: -4px; left: -4px; width: 10px; height: 10px; cursor: nesw-resize; }
+    .resize-se { bottom: -4px; right: -4px; width: 12px; height: 12px; cursor: nwse-resize; }
+
+    .window.maximized .resize-handle {
+      display: none;
+    }
+
+    .titlebar {
+      height: 40px;
+      padding: 0 12px 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      cursor: grab;
+      flex-shrink: 0;
+    }
+
+    .titlebar:active {
+      cursor: grabbing;
+    }
+
+    .titlebar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .titlebar-icon {
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+    }
+
+    .window-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .win-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .win-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text-primary);
+    }
+
+    .win-btn.close:hover {
+      background: rgba(248, 113, 113, 0.18);
+      color: var(--danger);
+    }
+
+    .window-body {
+      flex: 1;
+      overflow: auto;
+      padding: 16px;
+      user-select: text;
+    }
+
+    .window-body.flush {
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Browser App */
+    .browser-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    /* Compact GUST storage bar */
+    #win-gust .browser-toolbar {
+      padding: 5px 10px;
+      gap: 6px;
+      min-height: 30px;
+    }
+
+    #win-gust .browser-status-text {
+      flex: 1;
+      min-width: 0;
+      font-size: 10.5px;
+    }
+
+    #win-gust .btn-secondary {
+      padding: 3px 8px;
+      font-size: 11px;
+      gap: 4px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+
+    #win-gust .btn-secondary .icon {
+      width: 12px;
+      height: 12px;
+    }
+
+    .browser-url-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      padding: 0 10px;
+    }
+
+    .browser-url-wrap:focus-within {
+      border-color: var(--accent);
+    }
+
+    .browser-url-icon {
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+    }
+
+    .browser-url-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 8px 0;
+      outline: none;
+      user-select: text;
+    }
+
+    .browser-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .browser-status-text {
+      font-family: var(--font-mono);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .browser-status-text.error { color: var(--danger); }
+    .browser-status-text.ok { color: var(--success); }
+
+    .proxy-frame {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+    }
+
+    /* Settings App */
+    .settings-layout {
+      display: grid;
+      grid-template-columns: 175px 1fr;
+      gap: 16px;
+      height: 100%;
+    }
+
+    .settings-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-right: 1px solid var(--border-subtle);
+      padding-right: 12px;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-control);
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-item:hover {
+      background: var(--surface-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .settings-tab { display: none; }
+    .settings-tab.active { display: block; }
+
+    .section-heading {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .section-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .exp-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border-strong);
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .theme-card {
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-elevated);
+      border-radius: 12px;
+      padding: 10px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-primary);
+      font-family: inherit;
+      transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .theme-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .theme-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .theme-preview {
+      height: 46px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      padding: 7px;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .theme-preview.obsidian { background: linear-gradient(135deg, #0b1120 0%, #1e293b 100%); }
+    .theme-preview.nordic { background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%); }
+    .theme-preview.solaris { background: linear-gradient(135deg, #1a120b 0%, #3b2613 100%); }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .theme-name { font-size: 12.5px; font-weight: 600; }
+    .theme-tag { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+    .pref-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 13px;
+    }
+
+    .pref-meta span {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      margin-top: 2px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      padding: 8px 11px;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      outline: none;
+      user-select: text;
+    }
+
+    .select-input { font-family: var(--font-sans); }
+    .text-input:focus, .select-input:focus { border-color: var(--accent); }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-hover); }
+    .btn-secondary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-danger {
+      border-color: rgba(248, 113, 113, 0.42);
+      color: var(--danger);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(248, 113, 113, 0.14);
+    }
+
+    .status-note {
+      margin-top: 10px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+    }
+
+    .status-note.ok { color: var(--success); }
+    .status-note.error { color: var(--danger); }
+
+    .toggle {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+      border-radius: 999px;
+      background: var(--surface-hover);
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .toggle.on {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .toggle::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+    }
+
+    .toggle.on::after { transform: translateX(18px); }
+
+    /* AppStore App */
+    .store-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .store-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .store-card-info h3 {
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .store-card-info p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .store-meta {
+      margin-top: 5px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--accent);
+    }
+
+    /* Calculator App */
+    .calc-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+    }
+
+    .calc-display {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      padding: 12px 14px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .calc-expr {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      min-height: 16px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .calc-value {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      flex: 1;
+    }
+
+    .calc-btn {
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      border-radius: var(--radius-control);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .calc-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .calc-btn.op {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .calc-btn.eq {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Pollinations AI App */
+    .ai-wrap {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .ai-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 12px;
+    }
+
+    .ai-messages {
+      flex: 1;
+      overflow: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ai-msg {
+      max-width: 88%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .ai-msg.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-weight: 500;
+    }
+
+    .ai-msg.assistant {
+      align-self: flex-start;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .ai-msg.error {
+      align-self: flex-start;
+      background: rgba(248, 113, 113, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: var(--danger);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .ai-input-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface-elevated);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* HTML Editor App */
+    .editor-wrap {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .editor-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .editor-split {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+
+    .editor-code {
+      width: 100%;
+      height: 100%;
+      resize: none;
+      border: none;
+      border-right: 1px solid var(--border-subtle);
+      background: var(--surface-panel);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      padding: 12px;
+      outline: none;
+      user-select: text;
+    }
+
+    .editor-preview {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #ffffff;
+    }
+
+    /* Notes App */
+    .notes-wrap {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      gap: 10px;
+    }
+
+    .notes-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .notes-input {
+      flex: 1;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      padding: 8px 11px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .notes-input:focus { border-color: var(--accent); }
+
+    .notes-textarea {
+      flex: 1;
+      width: 100%;
+      resize: none;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      padding: 12px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.55;
+      outline: none;
+    }
+
+    .notes-textarea:focus { border-color: var(--accent); }
+
+    .btn-accent {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-control);
+      border: none;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-accent:hover:not(:disabled) { opacity: 0.92; }
+    .btn-accent:active:not(:disabled) { transform: scale(0.98); }
+
+    .btn-accent:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    /* System Info / Telemetry App */
+    .sys-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .telemetry-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .telemetry-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .telemetry-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .telemetry-val {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    .telemetry-sub {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .spark-canvas {
+      width: 100%;
+      height: 54px;
+      display: block;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.25);
+    }
+
+    .sys-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .sys-table td {
+      padding: 7px 4px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .sys-table td:first-child {
+      color: var(--text-secondary);
+      width: 36%;
+    }
+
+    .sys-table td:last-child {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      word-break: break-all;
+    }
+
+    /* Dock */
+    .dock-wrapper {
+      position: relative;
+      padding: 8px 0 12px;
+      display: flex;
+      justify-content: center;
+      z-index: 900;
+    }
+
+    .dock {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border-radius: 18px;
+      background: var(--surface-panel);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      box-shadow: var(--shadow-dock);
+    }
+
+    .dock-btn {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .dock-btn:hover {
+      transform: translateY(-4px);
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+      color: var(--accent);
+    }
+
+    .dock-btn.uninstalled {
+      display: none;
+    }
+
+    .dock-btn.running::after {
+      content: "";
+      position: absolute;
+      bottom: -4px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .dock-btn.minimized-app {
+      border-style: dashed;
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="desktop">
+    <canvas class="bg-canvas" id="bgCanvas"></canvas>
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="os-brand">
+          <span class="os-brand-mark"></span>
+          <span>AetherOS</span>
+        </div>
+        <span class="active-app-label" id="active-app-label">Settings</span>
+      </div>
+      <div class="topbar-right">
+        <div class="status-pill" id="theme-status-pill">
+          <svg class="icon" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <span id="active-theme-name">Obsidian</span>
+        </div>
+
+        <div class="status-pill wifi-online" id="wifi-pill" title="Network Status">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+            <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+            <line x1="12" y1="20" x2="12.01" y2="20"></line>
+          </svg>
+          <span id="wifi-text">Online</span>
+        </div>
+
+        <div class="status-pill" id="battery-pill" title="Device Battery Status">
+          <svg class="icon" viewBox="0 0 24 24">
+            <rect x="2" y="7" width="18" height="10" rx="2"></rect>
+            <rect class="battery-fill" id="battery-icon-fill" x="4" y="9" width="14" height="6" rx="1"></rect>
+            <line x1="22" y1="10" x2="22" y2="14"></line>
+          </svg>
+          <svg class="icon charging-bolt" viewBox="0 0 24 24">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          <span id="battery-text">--%</span>
+        </div>
+
+        <span class="clock" id="clock">--:--</span>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace" id="workspace">
+      <div class="desktop-icons">
+        <button class="desktop-shortcut" data-open="settings" data-app-id="settings" type="button">
+          <div class="desktop-shortcut-box">
+            <svg class="icon icon-lg" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </div>
+          <span>Settings</span>
+        </button>
+
+        <button class="desktop-shortcut" data-open="appstore" data-app-id="appstore" type="button">
+          <div class="desktop-shortcut-box">
+            <svg class="icon icon-lg" viewBox="0 0 24 24">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+          </div>
+          <span>AppStore</span>
+        </button>
+
+        <button class="desktop-shortcut" data-open="browser" data-app-id="browser" type="button">
+          <div class="desktop-shortcut-box">
+            <svg class="icon icon-lg" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+          </div>
+          <span>Browser</span>
+        </button>
+
+        <button class="desktop-shortcut" data-open="gust" data-app-id="gust" type="button">
+          <div class="desktop-shortcut-box">
+            <svg class="icon icon-lg" viewBox="0 0 24 24">
+              <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path>
+            </svg>
+          </div>
+          <span>GUST v4</span>
+        </button>
+
+        <button class="desktop-shortcut" data-open="ai" data-app-id="ai" type="button">
+          <div class="desktop-shortcut-box">
+            <svg class="icon icon-lg" viewBox="0 0 24 24">
+              <polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"></polygon>
+            </svg>
+          </div>
+          <span>Aether AI</span>
+        </button>
+
+        <button class="desktop-shortcut" data-open="editor" data-app-id="editor" type="button">
+          <div class="desktop-shortcut-box">
+            <svg class="icon icon-lg" viewBox="0 0 24 24">
+              <polyline points="16 18 22 12 16 6"></polyline>
+              <polyline points="8 6 2 12 8 18"></polyline>
+            </svg>
+          </div>
+          <span>HTML Studio</span>
+        </button>
+
+        <button class="desktop-shortcut" data-open="calc" data-app-id="calc" type="button">
+          <div class="desktop-shortcut-box">
+            <svg class="icon icon-lg" viewBox="0 0 24 24">
+              <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+              <line x1="8" y1="6" x2="16" y2="6"></line>
+            </svg>
+          </div>
+          <span>Calculator</span>
+        </button>
+
+        <button class="desktop-shortcut" data-open="notes" data-app-id="notes" type="button">
+          <div class="desktop-shortcut-box">
+            <svg class="icon icon-lg" viewBox="0 0 24 24">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+          </div>
+          <span>Notes</span>
+        </button>
+
+        <button class="desktop-shortcut" data-open="monitor" data-app-id="monitor" type="button">
+          <div class="desktop-shortcut-box">
+            <svg class="icon icon-lg" viewBox="0 0 24 24">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+          </div>
+          <span>System</span>
+        </button>
+      </div>
+
+      <!-- Window 1: Settings -->
+      <section class="window open focused" id="win-settings" data-app="Settings" style="top: 40px; left: 210px; width: 690px; height: 455px;">
+        <div class="titlebar">
+          <div class="titlebar-left">
+            <span class="titlebar-icon">
+              <svg class="icon" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </span>
+            <span>Settings</span>
+          </div>
+          <div class="window-controls">
+            <button class="win-btn minimize" title="Minimize" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+            <button class="win-btn maximize" title="Maximize" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect></svg>
+            </button>
+            <button class="win-btn close" title="Close" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+        </div>
+        <div class="window-body">
+          <div class="settings-layout">
+            <div class="settings-nav" id="settingsNav">
+              <button class="nav-item active" data-settings-tab="appearance" type="button">
+                <svg class="icon" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+                </svg>
+                <span>Appearance</span>
+              </button>
+              <button class="nav-item" data-settings-tab="network" type="button">
+                <svg class="icon" viewBox="0 0 24 24">
+                  <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                  <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+                  <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                  <line x1="12" y1="20" x2="12.01" y2="20"></line>
+                </svg>
+                <span>Network</span>
+              </button>
+              <button class="nav-item" data-settings-tab="cloak" type="button">
+                <svg class="icon" viewBox="0 0 24 24">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                  <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+                <span>Tab Cloak</span>
+              </button>
+              <button class="nav-item" data-settings-tab="storage" type="button">
+                <svg class="icon" viewBox="0 0 24 24">
+                  <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                  <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                  <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                </svg>
+                <span>Storage</span>
+              </button>
+              <button class="nav-item" data-settings-tab="experimental" type="button">
+                <svg class="icon" viewBox="0 0 24 24">
+                  <path d="M10 2v7.31l-5.6 9.33A2 2 0 0 0 6.11 21.6h11.78a2 2 0 0 0 1.71-2.96L14 9.31V2"></path>
+                  <line x1="8.5" y1="2" x2="15.5" y2="2"></line>
+                </svg>
+                <span>Experimental</span>
+              </button>
+            </div>
+
+            <div id="settingsPanels">
+              <div class="settings-tab active" id="tab-appearance">
+                <h2 class="section-heading">Theme</h2>
+                <p class="section-desc">Switch the AetherOS surface palette, contrast, and accent color.</p>
+
+                <div class="theme-grid">
+                  <button class="theme-card active" data-theme-choice="obsidian" type="button">
+                    <div class="theme-preview obsidian">
+                      <span class="swatch" style="background:#0f172a;"></span>
+                      <span class="swatch" style="background:#38bdf8;"></span>
+                      <span class="swatch" style="background:#818cf8;"></span>
+                    </div>
+                    <div class="theme-name">Obsidian</div>
+                    <div class="theme-tag">Deep slate + sky</div>
+                  </button>
+
+                  <button class="theme-card" data-theme-choice="nordic" type="button">
+                    <div class="theme-preview nordic">
+                      <span class="swatch" style="background:#ffffff;"></span>
+                      <span class="swatch" style="background:#0284c7;"></span>
+                      <span class="swatch" style="background:#059669;"></span>
+                    </div>
+                    <div class="theme-name">Nordic Mist</div>
+                    <div class="theme-tag">Crisp daylight + azure</div>
+                  </button>
+
+                  <button class="theme-card" data-theme-choice="solaris" type="button">
+                    <div class="theme-preview solaris">
+                      <span class="swatch" style="background:#1c140d;"></span>
+                      <span class="swatch" style="background:#f59e0b;"></span>
+                      <span class="swatch" style="background:#f97316;"></span>
+                    </div>
+                    <div class="theme-name">Solaris</div>
+                    <div class="theme-tag">Warm umber + amber</div>
+                  </button>
+                </div>
+
+                <div class="pref-row">
+                  <div class="pref-meta">
+                    <strong>Interactive Constellation Background</strong>
+                    <span>Pointer-reactive particle mesh behind windows</span>
+                  </div>
+                  <button class="toggle on" id="toggle-bg" aria-label="Toggle interactive background" type="button"></button>
+                </div>
+
+                <div class="pref-row">
+                  <div class="pref-meta">
+                    <strong>Desktop Shortcuts</strong>
+                    <span>Show quick-launch icons on the workspace</span>
+                  </div>
+                  <button class="toggle on" id="toggle-shortcuts" aria-label="Toggle desktop shortcuts" type="button"></button>
+                </div>
+
+                <div class="pref-row">
+                  <div class="pref-meta">
+                    <strong>24-Hour Clock</strong>
+                    <span>Display time in 24-hour format on the top bar</span>
+                  </div>
+                  <button class="toggle" id="toggle-clock" aria-label="Toggle 24-hour clock" type="button"></button>
+                </div>
+              </div>
+
+              <div class="settings-tab" id="tab-network">
+                <h2 class="section-heading">Wisp Endpoint</h2>
+                <p class="section-desc">Configure the WebSocket Wisp server used by libcurl.js for Browser and Pollinations AI requests.</p>
+
+                <div class="field-group">
+                  <label class="field-label" for="wispEndpointInput">Wisp WebSocket URL (ws:// or wss://)</label>
+                  <input class="text-input" id="wispEndpointInput" type="text" value="wss://wisp.mercurywork.shop/" spellcheck="false" />
+                </div>
+
+                <div class="action-row">
+                  <button class="btn-accent" id="saveWispBtn" type="button">
+                    <svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Apply Endpoint</span>
+                  </button>
+                  <button class="btn-secondary" id="resetWispBtn" type="button">
+                    <svg class="icon" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                    <span>Reset Default</span>
+                  </button>
+                </div>
+
+                <div class="status-note ok" id="wispSaveStatus">Active: wss://wisp.mercurywork.shop/</div>
+              </div>
+
+              <div class="settings-tab" id="tab-cloak">
+                <h2 class="section-heading">Tab Cloak</h2>
+                <p class="section-desc">Disguise the browser tab title and icon with a preset or custom values.</p>
+
+                <div class="field-group">
+                  <label class="field-label" for="cloakPresetSelect">Preset Disguise</label>
+                  <select class="select-input" id="cloakPresetSelect">
+                    <option value="none">Default (AetherOS)</option>
+                    <option value="google">Google Search</option>
+                    <option value="docs">Google Docs</option>
+                    <option value="classroom">Classes</option>
+                    <option value="drive">My Drive - Google Drive</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="cloakTitleInput">Custom Tab Title</label>
+                  <input class="text-input" id="cloakTitleInput" type="text" value="AetherOS" />
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="cloakIconInput">Custom Favicon URL (optional)</label>
+                  <input class="text-input" id="cloakIconInput" type="text" placeholder="https://example.com/favicon.ico" />
+                </div>
+
+                <div class="action-row">
+                  <button class="btn-accent" id="applyCloakBtn" type="button">
+                    <svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Apply Cloak</span>
+                  </button>
+                  <button class="btn-secondary" id="resetCloakBtn" type="button">
+                    <span>Restore AetherOS</span>
+                  </button>
+                </div>
+
+                <div class="status-note ok" id="cloakStatus">Active title: AetherOS</div>
+              </div>
+
+              <div class="settings-tab" id="tab-storage">
+                <h2 class="section-heading">Local Storage</h2>
+                <p class="section-desc">Free up browser localStorage when quota fills up or GUST v4 cache becomes stale.</p>
+
+                <div class="telemetry-card" style="margin-bottom: 14px;">
+                  <div class="telemetry-head">
+                    <span class="telemetry-label">localStorage Footprint</span>
+                    <span class="telemetry-val" id="storageUsageVal">0 KB</span>
+                  </div>
+                  <div class="telemetry-sub" id="storageUsageDetail">0 keys · GUST v4 cache: empty</div>
+                </div>
+
+                <div class="action-row">
+                  <button class="btn-secondary" id="clearGustCacheBtn" type="button">
+                    <svg class="icon" viewBox="0 0 24 24">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                    </svg>
+                    <span>Clear GUST Cache</span>
+                  </button>
+                  <button class="btn-secondary btn-danger" id="clearAllLocalStorageBtn" type="button">
+                    <svg class="icon" viewBox="0 0 24 24">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                    </svg>
+                    <span>Clear All localStorage</span>
+                  </button>
+                </div>
+
+                <div class="status-note" id="storageStatusNote">Ready.</div>
+              </div>
+
+              <div class="settings-tab" id="tab-experimental">
+                <h2 class="section-heading">Experimental <span class="exp-badge">LABS</span></h2>
+                <p class="section-desc">Toggle experimental visual adaptations and behavior bridges.</p>
+
+                <div class="pref-row">
+                  <div class="pref-meta">
+                    <strong>GUST v4 Color &amp; Gradient Adaptation</strong>
+                    <span>Experimental: override GUST v4 colors and base gradient with AetherOS theme tokens</span>
+                  </div>
+                  <button class="toggle on" id="toggle-gust-color" aria-label="Toggle experimental GUST color adaptation" type="button"></button>
+                </div>
+
+                <div class="status-note ok" id="expColorStatus">GUST v4 color adaptation: Enabled (Experimental)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Window 2: AppStore -->
+      <section class="window" id="win-appstore" data-app="AppStore" style="top: 56px; left: 230px; width: 630px; height: 470px;">
+        <div class="titlebar">
+          <div class="titlebar-left">
+            <span class="titlebar-icon">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 0 1-8 0"></path>
+              </svg>
+            </span>
+            <span>AppStore</span>
+          </div>
+          <div class="window-controls">
+            <button class="win-btn minimize" title="Minimize" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+            <button class="win-btn maximize" title="Maximize" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect></svg>
+            </button>
+            <button class="win-btn close" title="Close" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+        </div>
+        <div class="window-body">
+          <h2 class="section-heading">AetherOS AppStore</h2>
+          <p class="section-desc">Get or uninstall apps for AetherOS 3. Apps with settings automatically register or remove their tab inside Settings.</p>
+          <div class="store-list" id="appStoreList"></div>
+          <div class="status-note" id="appStoreStatus">Ready.</div>
+        </div>
+      </section>
+
+      <!-- Window 3: Browser -->
+      <section class="window" id="win-browser" data-app="Browser" style="top: 68px; left: 250px; width: 720px; height: 530px;">
+        <div class="titlebar">
+          <div class="titlebar-left">
+            <span class="titlebar-icon">
+              <svg class="icon" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+            </span>
+            <span>Browser</span>
+          </div>
+          <div class="window-controls">
+            <button class="win-btn minimize" title="Minimize" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+            <button class="win-btn maximize" title="Maximize" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect></svg>
+            </button>
+            <button class="win-btn close" title="Close" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+        </div>
+        <div class="window-body flush">
+          <div class="browser-toolbar">
+            <div class="browser-url-wrap">
+              <span class="browser-url-icon">
+                <svg class="icon" viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </span>
+              <input class="browser-url-input" id="targetUrl" type="text" value="https://example.com" placeholder="https://example.com" />
+            </div>
+            <button class="btn-accent" id="fetchBtn" type="button">
+              <svg class="icon" viewBox="0 0 24 24">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              <span>Fetch &amp; Inject Page</span>
+            </button>
+          </div>
+
+          <div class="browser-status-bar">
+            <span class="browser-status-text" id="browserStatus">Wisp endpoint: wss://wisp.mercurywork.shop/</span>
+            <span>Links &amp; Images Proxied</span>
+          </div>
+
+          <iframe class="proxy-frame" id="proxyFrame" style="background:#ffffff;" sandbox="allow-scripts allow-same-origin"></iframe>
+        </div>
+      </section>
+
+      <!-- Window 4: GUST v4 -->
+      <section class="window" id="win-gust" data-app="GUST v4" style="top: 62px; left: 235px; width: 760px; height: 520px;">
+        <div class="titlebar">
+          <div class="titlebar-left">
+            <span class="titlebar-icon">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path>
+              </svg>
+            </span>
+            <span>GUST v4</span>
+          </div>
+          <div class="window-controls">
+            <button class="win-btn minimize" title="Minimize" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+            <button class="win-btn maximize" title="Maximize" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect></svg>
+            </button>
+            <button class="win-btn close" title="Close" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+        </div>
+        <div class="window-body flush">
+          <div class="browser-toolbar">
+            <span class="browser-status-text" id="gustStatus">GUST v4 saved in localStorage · Synced to Aether</span>
+            <button class="btn-secondary" id="clearGustStorageBtn" title="Clear GUST v4 localStorage cache" type="button">
+              <svg class="icon" viewBox="0 0 24 24">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              </svg>
+              <span>Clear Storage</span>
+            </button>
+            <button class="btn-secondary" id="refreshGustBtn" type="button">
+              <svg class="icon" viewBox="0 0 24 24">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              <span>Re-fetch</span>
+            </button>
+          </div>
+          <iframe class="proxy-frame" id="gustFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+        </div>
+      </section>
+
+      <!-- Window 5: Pollinations AI -->
+      <section class="window" id="win-ai" data-app="Aether AI" style="top: 84px; left: 280px; width: 540px; height: 460px;">
+        <div class="titlebar">
+          <div class="titlebar-left">
+            <span class="titlebar-icon">
+              <svg class="icon" viewBox="0 0 24 24">
+                <polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"></polygon>
+              </svg>
+            </span>
+            <span>Aether AI (Pollinations)</span>
+          </div>
+          <div class="window-controls">
+            <button class="win-btn minimize" title="Minimize" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+            <button class="win-btn maximize" title="Maximize" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect></svg>
+            </button>
+            <button class="win-btn close" title="Close" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+        </div>
+        <div class="window-body flush">
+          <div class="ai-wrap">
+            <div class="ai-header">
+              <span>Pollinations.ai via Wisp</span>
+              <select class="select-input" id="aiModelSelect" style="width: 145px; padding: 4px 8px; font-size: 11.5px;">
+                <option value="openai">openai</option>
+                <option value="mistral">mistral</option>
+                <option value="claude">claude</option>
+              </select>
+            </div>
+            <div class="ai-messages" id="aiMessages">
+              <div class="ai-msg assistant">Connected to Pollinations text endpoint through your configured Wisp proxy. Ask a question to begin.</div>
+            </div>
+            <div class="ai-input-bar">
+              <input class="notes-input" id="aiPromptInput" type="text" placeholder="Ask Pollinations AI..." />
+              <button class="btn-accent" id="aiSendBtn" type="button">
+                <svg class="icon" viewBox="0 0 24 24">
+                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+                <span>Send</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Window 6: HTML Editor -->
+      <section class="window" id="win-editor" data-app="HTML Studio" style="top: 96px; left: 240px; width: 690px; height: 450px;">
+        <div class="titlebar">
+          <div class="titlebar-left">
+            <span class="titlebar-icon">
+              <svg class="icon" viewBox="0 0 24 24">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+            </span>
+            <span>HTML Studio</span>
+          </div>
+          <div class="window-controls">
+            <button class="win-btn minimize" title="Minimize" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+            <button class="win-btn maximize" title="Maximize" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect></svg>
+            </button>
+            <button class="win-btn close" title="Close" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+        </div>
+        <div class="window-body flush">
+          <div class="editor-wrap">
+            <div class="editor-toolbar">
+              <span style="font-size: 12px; color: var(--text-secondary);">Live HTML / CSS / JS Preview</span>
+              <button class="btn-accent" id="runHtmlBtn" type="button">
+                <svg class="icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <span>Run Preview</span>
+              </button>
+            </div>
+            <div class="editor-split">
+              <textarea class="editor-code" id="htmlCodeInput" spellcheck="false">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;style&gt;
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    .card {
+      padding: 18px;
+      border-radius: 12px;
+      background: #1e293b;
+      border: 1px solid #38bdf8;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class="card"&gt;
+    &lt;h2&gt;AetherOS HTML Studio&lt;/h2&gt;
+    &lt;p&gt;Edit code on the left and click Run Preview.&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</textarea>
+              <iframe class="editor-preview" id="htmlPreviewFrame" sandbox="allow-scripts allow-same-origin"></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Window 7: Calculator -->
+      <section class="window" id="win-calc" data-app="Calculator" style="top: 108px; left: 310px; width: 320px; height: 410px;">
+        <div class="titlebar">
+          <div class="titlebar-left">
+            <span class="titlebar-icon">
+              <svg class="icon" viewBox="0 0 24 24">
+                <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                <line x1="8" y1="6" x2="16" y2="6"></line>
+              </svg>
+            </span>
+            <span>Calculator</span>
+          </div>
+          <div class="window-controls">
+            <button class="win-btn minimize" title="Minimize" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+            <button class="win-btn maximize" title="Maximize" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect></svg>
+            </button>
+            <button class="win-btn close" title="Close" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+        </div>
+        <div class="window-body">
+          <div class="calc-wrap">
+            <div class="calc-display">
+              <div class="calc-expr" id="calcExpr"></div>
+              <div class="calc-value" id="calcValue">0</div>
+            </div>
+            <div class="calc-grid" id="calcGrid">
+              <button class="calc-btn op" data-calc="C" type="button">C</button>
+              <button class="calc-btn op" data-calc="DEL" type="button">DEL</button>
+              <button class="calc-btn op" data-calc="%" type="button">%</button>
+              <button class="calc-btn op" data-calc="/" type="button">/</button>
+              <button class="calc-btn" data-calc="7" type="button">7</button>
+              <button class="calc-btn" data-calc="8" type="button">8</button>
+              <button class="calc-btn" data-calc="9" type="button">9</button>
+              <button class="calc-btn op" data-calc="*" type="button">*</button>
+              <button class="calc-btn" data-calc="4" type="button">4</button>
+              <button class="calc-btn" data-calc="5" type="button">5</button>
+              <button class="calc-btn" data-calc="6" type="button">6</button>
+              <button class="calc-btn op" data-calc="-" type="button">-</button>
+              <button class="calc-btn" data-calc="1" type="button">1</button>
+              <button class="calc-btn" data-calc="2" type="button">2</button>
+              <button class="calc-btn" data-calc="3" type="button">3</button>
+              <button class="calc-btn op" data-calc="+" type="button">+</button>
+              <button class="calc-btn" data-calc="0" style="grid-column: span 2;" type="button">0</button>
+              <button class="calc-btn" data-calc="." type="button">.</button>
+              <button class="calc-btn eq" data-calc="=" type="button">=</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Window 8: Notes -->
+      <section class="window" id="win-notes" data-app="Notes" style="top: 96px; left: 260px; width: 460px; height: 340px;">
+        <div class="titlebar">
+          <div class="titlebar-left">
+            <span class="titlebar-icon">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+            </span>
+            <span>Notes</span>
+          </div>
+          <div class="window-controls">
+            <button class="win-btn minimize" title="Minimize" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+            <button class="win-btn maximize" title="Maximize" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect></svg>
+            </button>
+            <button class="win-btn close" title="Close" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+        </div>
+        <div class="window-body">
+          <div class="notes-wrap">
+            <div class="notes-toolbar">
+              <input class="notes-input" id="note-title" type="text" value="Scratchpad" placeholder="Note title" />
+              <button class="btn-accent" id="clear-note-btn" type="button">
+                <svg class="icon" viewBox="0 0 24 24">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                </svg>
+                <span>Clear</span>
+              </button>
+            </div>
+            <textarea class="notes-textarea" id="note-body" placeholder="Write something...">Welcome to AetherOS 3.</textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- Window 9: System -->
+      <section class="window" id="win-monitor" data-app="System" style="top: 76px; left: 290px; width: 540px; height: 440px;">
+        <div class="titlebar">
+          <div class="titlebar-left">
+            <span class="titlebar-icon">
+              <svg class="icon" viewBox="0 0 24 24">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+            </span>
+            <span>System</span>
+          </div>
+          <div class="window-controls">
+            <button class="win-btn minimize" title="Minimize" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+            <button class="win-btn maximize" title="Maximize" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect></svg>
+            </button>
+            <button class="win-btn close" title="Close" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+        </div>
+        <div class="window-body">
+          <div class="sys-grid-2">
+            <div class="telemetry-card">
+              <div class="telemetry-head">
+                <span class="telemetry-label">CPU Load</span>
+                <span class="telemetry-val" id="cpu-val">--%</span>
+              </div>
+              <div class="telemetry-sub" id="cpu-sub">Logical cores: --</div>
+              <canvas class="spark-canvas" id="cpuChart" width="220" height="54"></canvas>
+            </div>
+            <div class="telemetry-card">
+              <div class="telemetry-head">
+                <span class="telemetry-label">Memory</span>
+                <span class="telemetry-val" id="mem-val">--</span>
+              </div>
+              <div class="telemetry-sub" id="mem-sub">Device / Heap telemetry</div>
+              <canvas class="spark-canvas" id="memChart" width="220" height="54"></canvas>
+            </div>
+          </div>
+
+          <table class="sys-table">
+            <tbody>
+              <tr>
+                <td>Network</td>
+                <td id="sys-net-detail">Detecting...</td>
+              </tr>
+              <tr>
+                <td>Battery</td>
+                <td id="sys-bat-detail">Detecting...</td>
+              </tr>
+              <tr>
+                <td>Wisp Endpoint</td>
+                <td id="sys-wisp-endpoint">wss://wisp.mercurywork.shop/</td>
+              </tr>
+              <tr>
+                <td>OS Version</td>
+                <td>AetherOS 3 (Web Shell)</td>
+              </tr>
+              <tr>
+                <td>Active Theme</td>
+                <td id="sys-theme-label">obsidian</td>
+              </tr>
+              <tr>
+                <td>Viewport</td>
+                <td id="sys-viewport">--</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Dock -->
+    <div class="dock-wrapper">
+      <nav class="dock" aria-label="Application Dock">
+        <button class="dock-btn running" data-open="settings" data-app-id="settings" title="Settings" type="button">
+          <svg class="icon icon-lg" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+
+        <button class="dock-btn" data-open="appstore" data-app-id="appstore" title="AppStore" type="button">
+          <svg class="icon icon-lg" viewBox="0 0 24 24">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+        </button>
+
+        <button class="dock-btn" data-open="browser" data-app-id="browser" title="Browser" type="button">
+          <svg class="icon icon-lg" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+        </button>
+
+        <button class="dock-btn" data-open="gust" data-app-id="gust" title="GUST v4" type="button">
+          <svg class="icon icon-lg" viewBox="0 0 24 24">
+            <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path>
+          </svg>
+        </button>
+
+        <button class="dock-btn" data-open="ai" data-app-id="ai" title="Aether AI" type="button">
+          <svg class="icon icon-lg" viewBox="0 0 24 24">
+            <polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"></polygon>
+          </svg>
+        </button>
+
+        <button class="dock-btn" data-open="editor" data-app-id="editor" title="HTML Studio" type="button">
+          <svg class="icon icon-lg" viewBox="0 0 24 24">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+        </button>
+
+        <button class="dock-btn" data-open="calc" data-app-id="calc" title="Calculator" type="button">
+          <svg class="icon icon-lg" viewBox="0 0 24 24">
+            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line>
+          </svg>
+        </button>
+
+        <button class="dock-btn" data-open="notes" data-app-id="notes" title="Notes" type="button">
+          <svg class="icon icon-lg" viewBox="0 0 24 24">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+        </button>
+
+        <button class="dock-btn" data-open="monitor" data-app-id="monitor" title="System" type="button">
+          <svg class="icon icon-lg" viewBox="0 0 24 24">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+        </button>
+
+        <button class="dock-btn" id="toggleFullscreenBtn" title="Toggle OS Fullscreen (Esc to exit)" type="button">
+          <svg class="icon icon-lg" viewBox="0 0 24 24">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_WISP_ENDPOINT = "wss://wisp.mercurywork.shop/";
+    const GUST_SOURCE_URL = "https://cdn.jsdelivr.net/gh/nautilus-os/GUST@latest/index.html";
+    const GUST_BASE_URL = "https://cdn.jsdelivr.net/gh/nautilus-os/GUST@latest/";
+    const GUST_STORAGE_KEY = "aether_gust_index_html_v2";
+    const INSTALLED_APPS_STORAGE_KEY = "aether_os3_installed_apps_v1";
+
+    const THEME_META = {
+      obsidian: {
+        label: "Obsidian",
+        bg: "#090d16",
+        wallpaper: "radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.16), transparent 45%), radial-gradient(circle at 85% 75%, rgba(129, 140, 248, 0.16), transparent 50%), linear-gradient(160deg, #070b12 0%, #0d1424 100%)",
+        panel: "#0f172a",
+        elevated: "#1e293b",
+        hover: "#334155",
+        text: "#f1f5f9",
+        muted: "#94a3b8",
+        accent: "#38bdf8",
+        accentSecondary: "#818cf8",
+        accentSoft: "rgba(56, 189, 248, 0.16)",
+        accentContrast: "#06131d",
+        border: "rgba(148, 163, 184, 0.22)"
+      },
+      nordic: {
+        label: "Nordic Mist",
+        bg: "#eef2f6",
+        wallpaper: "radial-gradient(circle at 18% 20%, rgba(14, 165, 233, 0.14), transparent 45%), radial-gradient(circle at 82% 80%, rgba(16, 185, 129, 0.12), transparent 48%), linear-gradient(160deg, #f8fafc 0%, #e2e8f0 100%)",
+        panel: "#ffffff",
+        elevated: "#f1f5f9",
+        hover: "#e2e8f0",
+        text: "#0f172a",
+        muted: "#475569",
+        accent: "#0284c7",
+        accentSecondary: "#059669",
+        accentSoft: "rgba(2, 132, 199, 0.12)",
+        accentContrast: "#ffffff",
+        border: "rgba(15, 23, 42, 0.16)"
+      },
+      solaris: {
+        label: "Solaris",
+        bg: "#140f0a",
+        wallpaper: "radial-gradient(circle at 20% 18%, rgba(245, 158, 11, 0.18), transparent 45%), radial-gradient(circle at 80% 80%, rgba(249, 115, 22, 0.15), transparent 50%), linear-gradient(160deg, #120d08 0%, #1f160e 100%)",
+        panel: "#1c140d",
+        elevated: "#2d2015",
+        hover: "#443120",
+        text: "#fef3c7",
+        muted: "#d6b88c",
+        accent: "#f59e0b",
+        accentSecondary: "#f97316",
+        accentSoft: "rgba(245, 158, 11, 0.16)",
+        accentContrast: "#181007",
+        border: "rgba(251, 191, 36, 0.22)"
+      }
+    };
+
+    const CLOAK_PRESETS = {
+      none: { title: "AetherOS", icon: "" },
+      google: { title: "Google", icon: "https://www.google.com/favicon.ico" },
+      docs: { title: "Untitled document - Google Docs", icon: "https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico" },
+      classroom: { title: "Home", icon: "https://ssl.gstatic.com/classroom/favicon.png" },
+      drive: { title: "My Drive - Google Drive", icon: "https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png" }
+    };
+
+    let wispEndpoint = DEFAULT_WISP_ENDPOINT;
+    let use24Hour = false;
+    let bgEnabled = true;
+    let gustColorEnabled = true;
+    let topZ = 60;
+    let activeBlobUrls = [];
+
+    const root = document.documentElement;
+    const workspace = document.getElementById("workspace");
+    const activeThemeName = document.getElementById("active-theme-name");
+    const sysThemeLabel = document.getElementById("sys-theme-label");
+    const sysWispEndpoint = document.getElementById("sys-wisp-endpoint");
+    const activeAppLabel = document.getElementById("active-app-label");
+    const clockEl = document.getElementById("clock");
+    const desktopIcons = document.querySelector(".desktop-icons");
+
+    // =========================================================================
+    // Settings Tab Switching & Dynamic App Settings Registry
+    // =========================================================================
+    const settingsNav = document.getElementById("settingsNav");
+    const settingsPanels = document.getElementById("settingsPanels");
+
+    function activateSettingsTab(tabId) {
+      settingsNav.querySelectorAll("[data-settings-tab]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.settingsTab === tabId);
+      });
+      settingsPanels.querySelectorAll(".settings-tab").forEach((panel) => {
+        panel.classList.toggle("active", panel.id === `tab-${tabId}`);
+      });
+      if (tabId === "storage") {
+        refreshStorageStats();
+      }
+    }
+
+    settingsNav.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-settings-tab]");
+      if (!btn) return;
+      activateSettingsTab(btn.dataset.settingsTab);
+    });
+
+    function registerAppSettingsTab(appDef) {
+      if (!appDef || !appDef.settingsTab) return;
+      const { tabId, label, heading, description, renderHtml, onMount } = appDef.settingsTab;
+      if (!tabId || document.getElementById(`tab-${tabId}`)) return;
+
+      const navBtn = document.createElement("button");
+      navBtn.className = "nav-item";
+      navBtn.type = "button";
+      navBtn.dataset.settingsTab = tabId;
+      navBtn.dataset.dynamicAppTab = appDef.id;
+      navBtn.innerHTML = `
+        <svg class="icon" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+          <line x1="8" y1="12" x2="16" y2="12"></line>
+        </svg>
+        <span>${label}</span>
+      `;
+      settingsNav.appendChild(navBtn);
+
+      const panel = document.createElement("div");
+      panel.className = "settings-tab";
+      panel.id = `tab-${tabId}`;
+      panel.dataset.dynamicAppTab = appDef.id;
+      panel.innerHTML = `
+        <h2 class="section-heading">${heading || label}</h2>
+        <p class="section-desc">${description || ""}</p>
+        ${typeof renderHtml === "function" ? renderHtml() : (renderHtml || "")}
+      `;
+      settingsPanels.appendChild(panel);
+
+      if (typeof onMount === "function") {
+        onMount(panel);
+      }
+    }
+
+    function unregisterAppSettingsTab(appId) {
+      const activeNav = settingsNav.querySelector(".nav-item.active");
+      const removingActive = activeNav && activeNav.dataset.dynamicAppTab === appId;
+
+      settingsNav.querySelectorAll(`[data-dynamic-app-tab="${appId}"]`).forEach((el) => el.remove());
+      settingsPanels.querySelectorAll(`[data-dynamic-app-tab="${appId}"]`).forEach((el) => el.remove());
+
+      if (removingActive) {
+        activateSettingsTab("appearance");
+      }
+    }
+
+    // =========================================================================
+    // AppStore Catalog & Install / Uninstall Workflow
+    // =========================================================================
+    const APP_STORE_CATALOG = [
+      {
+        id: "gust",
+        name: "GUST",
+        tagline: "WebAssembly proxy & web launcher (v4) with custom color and link bridge controls.",
+        version: "4.0",
+        hasSettings: true,
+        defaultInstalled: true,
+        windowKey: "gust",
+        onInstall: () => {
+          loadGustIntoFrame(false);
+        },
+        onUninstall: () => {
+          closeWindow("gust", false);
+        },
+        settingsTab: {
+          tabId: "gust-app",
+          label: "GUST v4",
+          heading: "GUST v4 App Settings",
+          description: "Manage GUST v4 startup behavior, default portal URL, and cache state.",
+          renderHtml: () => `
+            <div class="field-group">
+              <label class="field-label" for="gustQuickStartUrl">Quick Launch Site Inside GUST v4 (e.g. https://r74n.com/)</label>
+              <input class="text-input" id="gustQuickStartUrl" type="text" value="https://r74n.com/" spellcheck="false" />
+            </div>
+            <div class="action-row">
+              <button class="btn-accent" id="gustOpenSiteBtn" type="button">
+                <span>Open in GUST v4</span>
+              </button>
+              <button class="btn-secondary" id="gustRefetchFromSettingsBtn" type="button">
+                <span>Re-fetch GUST v4</span>
+              </button>
+            </div>
+            <div class="status-note ok" id="gustAppSettingsNote">GUST v4 settings active.</div>
+          `,
+          onMount: (panel) => {
+            const urlInput = panel.querySelector("#gustQuickStartUrl");
+            const openBtn = panel.querySelector("#gustOpenSiteBtn");
+            const refetchBtn = panel.querySelector("#gustRefetchFromSettingsBtn");
+            const note = panel.querySelector("#gustAppSettingsNote");
+
+            openBtn?.addEventListener("click", () => {
+              const target = (urlInput?.value || "https://r74n.com/").trim();
+              openApp("gust");
+              navigateGustInternal(target);
+              if (note) note.textContent = `Sent ${target} to GUST v4.`;
+            });
+
+            refetchBtn?.addEventListener("click", () => {
+              loadGustIntoFrame(true);
+              if (note) note.textContent = "Re-fetching GUST v4 source...";
+            });
+          }
+        }
+      },
+      {
+        id: "r74n-hub",
+        name: "R74n Portal",
+        tagline: "Quick launcher for r74n.com experiments with configurable default landing page.",
+        version: "1.2",
+        hasSettings: true,
+        defaultInstalled: false,
+        windowKey: "gust",
+        settingsTab: {
+          tabId: "r74n-portal-app",
+          label: "R74n Portal",
+          heading: "R74n Portal Settings",
+          description: "Choose which R74n destination opens when launching from the portal.",
+          renderHtml: () => `
+            <div class="field-group">
+              <label class="field-label" for="r74nDestSelect">Default Destination</label>
+              <select class="select-input" id="r74nDestSelect">
+                <option value="https://r74n.com/">R74n Home (r74n.com)</option>
+                <option value="https://r74n.com/sandbox/">R74n Sandbox</option>
+                <option value="https://r74n.com/more/">R74n More</option>
+              </select>
+            </div>
+            <div class="action-row">
+              <button class="btn-accent" id="r74nLaunchBtn" type="button">
+                <span>Launch in GUST v4</span>
+              </button>
+            </div>
+            <div class="status-note ok" id="r74nSettingsNote">R74n Portal settings registered in AetherOS 3.</div>
+          `,
+          onMount: (panel) => {
+            const sel = panel.querySelector("#r74nDestSelect");
+            const launchBtn = panel.querySelector("#r74nLaunchBtn");
+            const note = panel.querySelector("#r74nSettingsNote");
+            launchBtn?.addEventListener("click", () => {
+              const url = sel ? sel.value : "https://r74n.com/";
+              openApp("gust");
+              navigateGustInternal(url);
+              if (note) note.textContent = `Launched ${url} inside GUST v4.`;
+            });
+          }
+        }
+      },
+      {
+        id: "ai",
+        name: "Aether AI",
+        tagline: "Pollinations text assistant routed through your configured Wisp endpoint.",
+        version: "3.0",
+        hasSettings: false,
+        defaultInstalled: true,
+        windowKey: "ai",
+        onUninstall: () => {
+          closeWindow("ai", false);
+        }
+      },
+      {
+        id: "editor",
+        name: "HTML Studio",
+        tagline: "Split-pane HTML, CSS, and JavaScript editor with live sandbox preview.",
+        version: "3.0",
+        hasSettings: false,
+        defaultInstalled: true,
+        windowKey: "editor",
+        onUninstall: () => {
+          closeWindow("editor", false);
+        }
+      },
+      {
+        id: "calc",
+        name: "Calculator",
+        tagline: "Arithmetic calculator with expression history and keyboard-friendly controls.",
+        version: "3.0",
+        hasSettings: false,
+        defaultInstalled: true,
+        windowKey: "calc",
+        onUninstall: () => {
+          closeWindow("calc", false);
+        }
+      },
+      {
+        id: "notes",
+        name: "Notes",
+        tagline: "Quick scratchpad for notes and reminders in AetherOS 3.",
+        version: "3.0",
+        hasSettings: false,
+        defaultInstalled: true,
+        windowKey: "notes",
+        onUninstall: () => {
+          closeWindow("notes", false);
+        }
+      }
+    ];
+
+    function loadInitialInstalledApps() {
+      const defaults = new Set(
+        APP_STORE_CATALOG.filter((a) => a.defaultInstalled).map((a) => a.id)
+      );
+      try {
+        const raw = localStorage.getItem(INSTALLED_APPS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            const validIds = new Set(APP_STORE_CATALOG.map((a) => a.id));
+            return new Set(parsed.filter((id) => validIds.has(id)));
+          }
+        }
+      } catch {}
+      return defaults;
+    }
+
+    const installedApps = loadInitialInstalledApps();
+
+    function saveInstalledApps() {
+      try {
+        localStorage.setItem(INSTALLED_APPS_STORAGE_KEY, JSON.stringify([...installedApps]));
+      } catch {}
+    }
+
+    function isAppInstalled(appId) {
+      if (!APP_STORE_CATALOG.some((a) => a.id === appId)) return true;
+      return installedApps.has(appId);
+    }
+
+    function syncInstalledAppVisibility() {
+      document.querySelectorAll("[data-app-id]").forEach((el) => {
+        const appId = el.dataset.appId;
+        if (appId === "settings" || appId === "appstore" || appId === "browser" || appId === "monitor") {
+          el.classList.remove("uninstalled");
+          return;
+        }
+        el.classList.toggle("uninstalled", !installedApps.has(appId));
+      });
+    }
+
+    const appStoreListEl = document.getElementById("appStoreList");
+    const appStoreStatusEl = document.getElementById("appStoreStatus");
+
+    function setStoreStatus(msg, state = "") {
+      if (!appStoreStatusEl) return;
+      appStoreStatusEl.textContent = msg;
+      appStoreStatusEl.className = `status-note ${state}`.trim();
+    }
+
+    function installApp(appId) {
+      const appDef = APP_STORE_CATALOG.find((a) => a.id === appId);
+      if (!appDef) return;
+      installedApps.add(appDef.id);
+      saveInstalledApps();
+      syncInstalledAppVisibility();
+      syncAppStoreSettingsTabs();
+      renderAppStore();
+      refreshStorageStats();
+      if (typeof appDef.onInstall === "function") {
+        appDef.onInstall();
+      }
+      setStoreStatus(
+        `Installed ${appDef.name} v${appDef.version}${appDef.hasSettings ? " · Settings tab added" : ""}.`,
+        "ok"
+      );
+    }
+
+    function uninstallApp(appId) {
+      const appDef = APP_STORE_CATALOG.find((a) => a.id === appId);
+      if (!appDef) return;
+      installedApps.delete(appDef.id);
+      saveInstalledApps();
+      if (typeof appDef.onUninstall === "function") {
+        appDef.onUninstall();
+      }
+      syncInstalledAppVisibility();
+      syncAppStoreSettingsTabs();
+      renderAppStore();
+      refreshStorageStats();
+      setStoreStatus(
+        `Uninstalled ${appDef.name}${appDef.hasSettings ? " and removed its Settings tab" : ""}.`,
+        "ok"
+      );
+    }
+
+    function syncAppStoreSettingsTabs() {
+      for (const appDef of APP_STORE_CATALOG) {
+        if (!appDef.hasSettings || !appDef.settingsTab) continue;
+        if (installedApps.has(appDef.id)) {
+          registerAppSettingsTab(appDef);
+        } else {
+          unregisterAppSettingsTab(appDef.id);
+        }
+      }
+    }
+
+    function renderAppStore() {
+      if (!appStoreListEl) return;
+      appStoreListEl.innerHTML = "";
+
+      APP_STORE_CATALOG.forEach((appDef) => {
+        const isInstalled = installedApps.has(appDef.id);
+        const card = document.createElement("div");
+        card.className = "store-card";
+
+        const info = document.createElement("div");
+        info.className = "store-card-info";
+        info.innerHTML = `
+          <h3>${appDef.name} <span style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono);">v${appDef.version}</span></h3>
+          <p>${appDef.tagline}</p>
+          <div class="store-meta">${isInstalled ? "Installed" : "Available"} · ${appDef.hasSettings ? "Has Settings tab" : "Standalone app"}</div>
+        `;
+
+        const actions = document.createElement("div");
+        actions.className = "action-row";
+
+        const primaryBtn = document.createElement("button");
+        primaryBtn.type = "button";
+        primaryBtn.className = isInstalled ? "btn-secondary" : "btn-accent";
+        primaryBtn.textContent = isInstalled ? "Open" : "Get";
+        primaryBtn.addEventListener("click", () => {
+          if (!installedApps.has(appDef.id)) {
+            installApp(appDef.id);
+          } else if (appDef.windowKey) {
+            openApp(appDef.windowKey);
+          }
+        });
+        actions.appendChild(primaryBtn);
+
+        if (isInstalled) {
+          const uninstallBtn = document.createElement("button");
+          uninstallBtn.type = "button";
+          uninstallBtn.className = "btn-secondary btn-danger";
+          uninstallBtn.textContent = "Uninstall";
+          uninstallBtn.addEventListener("click", () => uninstallApp(appDef.id));
+          actions.appendChild(uninstallBtn);
+        }
+
+        card.appendChild(info);
+        card.appendChild(actions);
+        appStoreListEl.appendChild(card);
+      });
+    }
+
+    syncInstalledAppVisibility();
+    syncAppStoreSettingsTabs();
+    renderAppStore();
+
+    // =========================================================================
+    // Local Storage Usage & Clearing Helpers
+    // =========================================================================
+    const storageUsageVal = document.getElementById("storageUsageVal");
+    const storageUsageDetail = document.getElementById("storageUsageDetail");
+    const storageStatusNote = document.getElementById("storageStatusNote");
+    const clearGustCacheBtn = document.getElementById("clearGustCacheBtn");
+    const clearAllLocalStorageBtn = document.getElementById("clearAllLocalStorageBtn");
+
+    function formatBytes(bytes) {
+      if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
+      if (bytes < 1024) return `${bytes} B`;
+      const kb = bytes / 1024;
+      if (kb < 1024) return `${kb.toFixed(1)} KB`;
+      return `${(kb / 1024).toFixed(2)} MB`;
+    }
+
+    function setStorageNote(message, state = "") {
+      if (!storageStatusNote) return;
+      storageStatusNote.textContent = message;
+      storageStatusNote.classList.remove("ok", "error");
+      if (state) storageStatusNote.classList.add(state);
+    }
+
+    function getLocalStorageStats() {
+      let totalChars = 0;
+      let keyCount = 0;
+      let gustChars = 0;
+
+      try {
+        keyCount = localStorage.length;
+        for (let i = 0; i < keyCount; i++) {
+          const k = localStorage.key(i);
+          if (k === null) continue;
+          const v = localStorage.getItem(k) || "";
+          const pairChars = k.length + v.length;
+          totalChars += pairChars;
+          if (k === GUST_STORAGE_KEY) {
+            gustChars = pairChars;
+          }
+        }
+      } catch (err) {
+        return { error: err?.message || "localStorage unavailable" };
+      }
+
+      return {
+        keyCount,
+        totalBytes: totalChars * 2,
+        gustBytes: gustChars * 2,
+        hasGust: gustChars > 0
+      };
+    }
+
+    function refreshStorageStats() {
+      const stats = getLocalStorageStats();
+      if (!storageUsageVal || !storageUsageDetail) return;
+
+      if (stats.error) {
+        storageUsageVal.textContent = "N/A";
+        storageUsageDetail.textContent = stats.error;
+        return;
+      }
+
+      storageUsageVal.textContent = formatBytes(stats.totalBytes);
+      const gustLabel = stats.hasGust ? formatBytes(stats.gustBytes) : "empty";
+      storageUsageDetail.textContent = `${stats.keyCount} key(s) · GUST v4 cache: ${gustLabel}`;
+    }
+
+    function writeGustToStorageWithRetry(htmlSource) {
+      try {
+        localStorage.setItem(GUST_STORAGE_KEY, htmlSource);
+        refreshStorageStats();
+        return { ok: true, reclaimed: false };
+      } catch (firstErr) {
+        try {
+          localStorage.removeItem(GUST_STORAGE_KEY);
+          localStorage.setItem(GUST_STORAGE_KEY, htmlSource);
+          refreshStorageStats();
+          return { ok: true, reclaimed: true };
+        } catch (retryErr) {
+          refreshStorageStats();
+          return {
+            ok: false,
+            error: retryErr?.message || firstErr?.message || "quota exceeded"
+          };
+        }
+      }
+    }
+
+    function clearGustStorageCache({ reloadFrame = false } = {}) {
+      try {
+        localStorage.removeItem(GUST_STORAGE_KEY);
+        refreshStorageStats();
+        setGustStatus("GUST v4 localStorage cache cleared", "ok");
+        setStorageNote("Cleared GUST v4 localStorage cache.", "ok");
+        if (reloadFrame && installedApps.has("gust")) {
+          loadGustIntoFrame(true);
+        }
+        return true;
+      } catch (err) {
+        const msg = `Could not clear GUST v4 cache: ${err?.message || "storage error"}`;
+        setGustStatus(msg, "error");
+        setStorageNote(msg, "error");
+        return false;
+      }
+    }
+
+    function clearAllLocalStorage({ reloadGust = true } = {}) {
+      try {
+        localStorage.clear();
+        refreshStorageStats();
+        setStorageNote("Cleared all localStorage entries.", "ok");
+        setGustStatus("localStorage cleared · Ready to re-fetch", "ok");
+        if (reloadGust && installedApps.has("gust")) {
+          loadGustIntoFrame(true);
+        }
+        return true;
+      } catch (err) {
+        const msg = `Failed to clear localStorage: ${err?.message || "storage error"}`;
+        setStorageNote(msg, "error");
+        return false;
+      }
+    }
+
+    clearGustCacheBtn?.addEventListener("click", () => clearGustStorageCache({ reloadFrame: true }));
+    clearAllLocalStorageBtn?.addEventListener("click", () => clearAllLocalStorage({ reloadGust: true }));
+
+    // Background Canvas
+    const bgCanvas = document.getElementById("bgCanvas");
+    const bgCtx = bgCanvas.getContext("2d");
+    const pointer = { x: -9999, y: -9999 };
+    let particles = [];
+
+    function resizeBgCanvas() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+      const count = Math.min(85, Math.max(36, Math.floor((bgCanvas.width * bgCanvas.height) / 22000)));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * bgCanvas.width,
+        y: Math.random() * bgCanvas.height,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        r: 1.4 + Math.random() * 1.8
+      }));
+    }
+
+    window.addEventListener("mousemove", (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+    });
+
+    function animateBackground() {
+      requestAnimationFrame(animateBackground);
+      if (!bgEnabled) return;
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      const styles = getComputedStyle(root);
+      const dotColor = styles.getPropertyValue("--particle-color").trim();
+      const lineColor = styles.getPropertyValue("--particle-link").trim();
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > bgCanvas.width) p.vx *= -1;
+        if (p.y < 0 || p.y > bgCanvas.height) p.vy *= -1;
+
+        const dx = pointer.x - p.x;
+        const dy = pointer.y - p.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 140 && dist > 1) {
+          p.x -= (dx / dist) * 0.55;
+          p.y -= (dy / dist) * 0.55;
+        }
+
+        bgCtx.beginPath();
+        bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        bgCtx.fillStyle = dotColor;
+        bgCtx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const q = particles[j];
+          const linkDist = Math.hypot(p.x - q.x, p.y - q.y);
+          if (linkDist < 115) {
+            bgCtx.beginPath();
+            bgCtx.moveTo(p.x, p.y);
+            bgCtx.lineTo(q.x, q.y);
+            bgCtx.strokeStyle = lineColor;
+            bgCtx.lineWidth = 1;
+            bgCtx.stroke();
+          }
+        }
+      }
+    }
+
+    resizeBgCanvas();
+    animateBackground();
+    window.addEventListener("resize", () => {
+      resizeBgCanvas();
+      clampAllWindows();
+    });
+
+    const toggleBg = document.getElementById("toggle-bg");
+    toggleBg.addEventListener("click", () => {
+      toggleBg.classList.toggle("on");
+      bgEnabled = toggleBg.classList.contains("on");
+      bgCanvas.classList.toggle("disabled", !bgEnabled);
+      if (!bgEnabled) bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+    });
+
+    // Experimental GUST v4 Color Toggle
+    const toggleGustColor = document.getElementById("toggle-gust-color");
+    const expColorStatus = document.getElementById("expColorStatus");
+    toggleGustColor?.addEventListener("click", () => {
+      toggleGustColor.classList.toggle("on");
+      gustColorEnabled = toggleGustColor.classList.contains("on");
+      if (expColorStatus) {
+        expColorStatus.textContent = gustColorEnabled
+          ? "GUST v4 color adaptation: Enabled (Experimental)"
+          : "GUST v4 color adaptation: Disabled (Native GUST v4 colors)";
+        expColorStatus.className = `status-note ${gustColorEnabled ? "ok" : ""}`;
+      }
+      syncGustTheme(root.getAttribute("data-theme") || "obsidian");
+    });
+
+    // Fullscreen
+    const toggleFullscreenBtn = document.getElementById("toggleFullscreenBtn");
+    function setOsFullscreen(active) {
+      document.body.classList.toggle("fullscreen-mode", active);
+      resizeBgCanvas();
+      clampAllWindows();
+      updateMetrics();
+    }
+
+    toggleFullscreenBtn.addEventListener("click", () => {
+      setOsFullscreen(!document.body.classList.contains("fullscreen-mode"));
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.body.classList.contains("fullscreen-mode")) {
+        setOsFullscreen(false);
+      }
+    });
+
+    const wispEndpointInput = document.getElementById("wispEndpointInput");
+    const saveWispBtn = document.getElementById("saveWispBtn");
+    const resetWispBtn = document.getElementById("resetWispBtn");
+    const wispSaveStatus = document.getElementById("wispSaveStatus");
+    const browserStatus = document.getElementById("browserStatus");
+
+    function applyWispEndpoint(rawUrl) {
+      const cleaned = rawUrl.trim();
+      if (!/^wss?:\/\/.+/i.test(cleaned)) {
+        wispSaveStatus.textContent = "Invalid endpoint. Must start with ws:// or wss://";
+        wispSaveStatus.classList.remove("ok");
+        wispSaveStatus.classList.add("error");
+        return false;
+      }
+      wispEndpoint = cleaned;
+      wispEndpointInput.value = cleaned;
+      sysWispEndpoint.textContent = cleaned;
+      wispSaveStatus.textContent = `Active: ${cleaned}`;
+      wispSaveStatus.classList.remove("error");
+      wispSaveStatus.classList.add("ok");
+      browserStatus.textContent = `Wisp endpoint: ${cleaned}`;
+      browserStatus.classList.remove("error");
+
+      if (typeof libcurl !== "undefined" && typeof libcurl.set_websocket === "function") {
+        libcurl.set_websocket(wispEndpoint);
+      }
+      return true;
+    }
+
+    saveWispBtn.addEventListener("click", () => applyWispEndpoint(wispEndpointInput.value));
+    wispEndpointInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") applyWispEndpoint(wispEndpointInput.value);
+    });
+    resetWispBtn.addEventListener("click", () => applyWispEndpoint(DEFAULT_WISP_ENDPOINT));
+
+    // Tab Cloak
+    const cloakPresetSelect = document.getElementById("cloakPresetSelect");
+    const cloakTitleInput = document.getElementById("cloakTitleInput");
+    const cloakIconInput = document.getElementById("cloakIconInput");
+    const applyCloakBtn = document.getElementById("applyCloakBtn");
+    const resetCloakBtn = document.getElementById("resetCloakBtn");
+    const cloakStatus = document.getElementById("cloakStatus");
+    const faviconLink = document.getElementById("faviconLink");
+
+    cloakPresetSelect.addEventListener("change", () => {
+      const preset = CLOAK_PRESETS[cloakPresetSelect.value] || CLOAK_PRESETS.none;
+      cloakTitleInput.value = preset.title;
+      cloakIconInput.value = preset.icon;
+    });
+
+    function applyTabCloak(titleText, iconUrl) {
+      const cleanTitle = (titleText || "").trim() || "AetherOS";
+      document.title = cleanTitle;
+      faviconLink.href = (iconUrl && iconUrl.trim()) ? iconUrl.trim() : "data:,";
+      cloakStatus.textContent = `Active title: ${cleanTitle}`;
+    }
+
+    applyCloakBtn.addEventListener("click", () => applyTabCloak(cloakTitleInput.value, cloakIconInput.value));
+    resetCloakBtn.addEventListener("click", () => {
+      cloakPresetSelect.value = "none";
+      cloakTitleInput.value = "AetherOS";
+      cloakIconInput.value = "";
+      applyTabCloak("AetherOS", "");
+    });
+
+    // =========================================================================
+    // GUST v4: Experimental Colors + Full Link & Media Resolution (e.g. r74n.com)
+    // =========================================================================
+    const gustFrame = document.getElementById("gustFrame");
+    const gustStatus = document.getElementById("gustStatus");
+    const refreshGustBtn = document.getElementById("refreshGustBtn");
+
+    function setGustStatus(text, state = "") {
+      gustStatus.textContent = text;
+      gustStatus.classList.remove("ok", "error");
+      if (state) gustStatus.classList.add(state);
+    }
+
+    function navigateGustInternal(targetUrl) {
+      try {
+        gustFrame.contentWindow?.postMessage(
+          { type: "AETHER_GUST_NAVIGATE", url: targetUrl },
+          "*"
+        );
+      } catch {}
+    }
+
+    function buildGustThemeCss(themeKey) {
+      const p = THEME_META[themeKey] || THEME_META.obsidian;
+      return `
+        :root {
+          --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+          --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+          --bg: ${p.bg};
+          --bg-canvas: ${p.bg};
+          --bg-wallpaper: ${p.wallpaper};
+          --bg-gradient: ${p.wallpaper};
+          --bg-primary: ${p.bg};
+          --bg-secondary: ${p.panel};
+          --bg-tertiary: ${p.elevated};
+          --background: ${p.bg};
+          --background-color: ${p.bg};
+          --surface: ${p.panel};
+          --surface-panel: ${p.panel};
+          --surface-window: ${p.panel};
+          --surface-elevated: ${p.elevated};
+          --surface-hover: ${p.hover};
+          --card: ${p.panel};
+          --card-bg: ${p.panel};
+          --panel-bg: ${p.panel};
+
+          --text: ${p.text};
+          --text-primary: ${p.text};
+          --text-secondary: ${p.muted};
+          --text-muted: ${p.muted};
+          --fg: ${p.text};
+          --foreground: ${p.text};
+          --color-text: ${p.text};
+
+          --accent: ${p.accent};
+          --primary: ${p.accent};
+          --primary-color: ${p.accent};
+          --accent-color: ${p.accent};
+          --accent-secondary: ${p.accentSecondary};
+          --secondary: ${p.accentSecondary};
+          --accent-soft: ${p.accentSoft};
+          --accent-contrast: ${p.accentContrast};
+
+          --border: ${p.border};
+          --border-color: ${p.border};
+          --border-subtle: ${p.border};
+          --border-strong: ${p.border};
+          --radius-control: 9px;
+          --radius-window: 14px;
+        }
+
+        html,
+        body {
+          min-height: 100%;
+          margin: 0;
+          background-color: ${p.bg} !important;
+          background-image: ${p.wallpaper} !important;
+          background-attachment: fixed !important;
+          background-size: cover !important;
+          color: ${p.text} !important;
+          font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+          letter-spacing: -0.01em;
+        }
+
+        #app,
+        #root,
+        .app,
+        .home,
+        .home-page,
+        .home-view,
+        .home-screen,
+        .home-container,
+        .home-layout,
+        .startpage,
+        .new-tab,
+        .desktop,
+        .workspace,
+        main {
+          background-color: transparent !important;
+          background-image: none !important;
+          color: ${p.text} !important;
+        }
+
+        .card,
+        .panel,
+        .box,
+        .tile,
+        .app-card,
+        .window,
+        .modal,
+        .popover,
+        .dropdown,
+        .sidebar,
+        .header,
+        .topbar,
+        .toolbar,
+        .nav,
+        .footer,
+        header,
+        nav,
+        aside,
+        footer {
+          background-color: ${p.panel} !important;
+          background-image: none !important;
+          color: ${p.text} !important;
+          border-color: ${p.border} !important;
+        }
+
+        .card,
+        .tile,
+        .app-card,
+        [class*="tile"],
+        [class*="card"],
+        [class*="shortcut"],
+        [class*="bookmark"],
+        [class*="item"],
+        [class*="badge"],
+        [class*="tag"],
+        [class*="pill"] {
+          background-color: ${p.elevated} !important;
+          background-image: none !important;
+          color: ${p.text} !important;
+          border-color: ${p.border} !important;
+        }
+
+        a,
+        .link,
+        [class*="link"] {
+          color: ${p.accent} !important;
+        }
+
+        button:not([class*="no-aether-style"]),
+        .btn,
+        [role="button"] {
+          background-color: ${p.elevated} !important;
+          background-image: none !important;
+          color: ${p.text} !important;
+          border: 1px solid ${p.border} !important;
+          border-radius: 9px;
+        }
+
+        input:not([type="checkbox"]):not([type="radio"]),
+        select,
+        textarea {
+          background-color: ${p.elevated} !important;
+          background-image: none !important;
+          color: ${p.text} !important;
+          border: 1px solid ${p.border} !important;
+          border-radius: 9px;
+        }
+      `;
+    }
+
+    function buildThemeBridgeStyleTag(themeKey) {
+      return `<style id="aether-gust-theme-bridge">\n${gustColorEnabled ? buildGustThemeCss(themeKey) : ""}\n</style>`;
+    }
+
+    function buildGustLinkAndImageBridgeScript(baseUrl) {
+      const safeBase = JSON.stringify(baseUrl);
+      const safeThemes = JSON.stringify(THEME_META);
+      return `<script id="aether-gust-bridge-script">
+(function() {
+  const GUST_BASE = ${safeBase};
+  const THEMES = ${safeThemes};
+  let activeSiteOrigin = GUST_BASE;
+  let colorSyncActive = ${JSON.stringify(Boolean(gustColorEnabled))};
+
+  function getCurrentSiteBase() {
+    try {
+      const urlInputs = document.querySelectorAll("input[type='url'], input[type='text'], input[placeholder*='http'], input[placeholder*='URL'], input[placeholder*='Search'], input[aria-label*='URL'], input[aria-label*='Address']");
+      for (const inp of urlInputs) {
+        const val = (inp.value || "").trim();
+        if (/^https?:\\/\\//i.test(val)) {
+          return new URL(val).href;
+        }
+      }
+    } catch {}
+    return activeSiteOrigin || GUST_BASE;
+  }
+
+  function resolveGustUrl(raw, overrideBase) {
+    if (!raw || typeof raw !== "string") return null;
+    const trimmed = raw.trim();
+    if (
+      !trimmed ||
+      trimmed.startsWith("#") ||
+      trimmed.startsWith("javascript:") ||
+      trimmed.startsWith("mailto:") ||
+      trimmed.startsWith("tel:") ||
+      trimmed.startsWith("data:") ||
+      trimmed.startsWith("blob:")
+    ) {
+      return null;
+    }
+    const base = overrideBase || getCurrentSiteBase();
+    try {
+      return new URL(trimmed, base).href;
+    } catch {
+      try {
+        return new URL(trimmed, GUST_BASE).href;
+      } catch {
+        return null;
+      }
+    }
+  }
+
+  function fixMediaElements(rootNode) {
+    if (!rootNode || !rootNode.querySelectorAll) return;
+    const base = getCurrentSiteBase();
+    rootNode.querySelectorAll("img, source, video[poster], input[type='image']").forEach((el) => {
+      ["src", "data-src", "data-lazy-src", "data-original", "poster"].forEach((attr) => {
+        const val = el.getAttribute(attr);
+        if (!val) return;
+        const abs = resolveGustUrl(val, base);
+        if (abs && abs !== val) {
+          el.setAttribute("src", abs);
+          if (attr !== "src" && !el.getAttribute("src")) {
+            el.setAttribute("src", abs);
+          }
+          if (attr !== "src") {
+            el.setAttribute(attr, abs);
+          }
+        }
+      });
+      ["srcset", "data-srcset"].forEach((sAttr) => {
+        const ss = el.getAttribute(sAttr);
+        if (!ss) return;
+        const fixed = ss.split(",").map((part) => {
+          const p = part.trim();
+          if (!p) return p;
+          const idx = p.search(/\\s/);
+          const u = idx === -1 ? p : p.slice(0, idx);
+          const desc = idx === -1 ? "" : p.slice(idx);
+          const abs = resolveGustUrl(u, base);
+          return (abs || u) + desc;
+        }).join(", ");
+        if (fixed !== ss) {
+          el.setAttribute("srcset", fixed);
+        }
+      });
+    });
+
+    rootNode.querySelectorAll("a[href]").forEach((a) => {
+      const href = a.getAttribute("href");
+      const abs = resolveGustUrl(href, base);
+      if (abs && (href.startsWith("/") || href.startsWith("./") || href.startsWith("../"))) {
+        a.setAttribute("data-resolved-href", abs);
+      }
+    });
+  }
+
+  function applyPaletteToDom(p, themeKey, enabled) {
+    colorSyncActive = Boolean(enabled);
+    const styleEl = document.getElementById("aether-gust-theme-bridge");
+    if (!colorSyncActive) {
+      if (styleEl) styleEl.textContent = "";
+      if (document.body) {
+        document.body.style.removeProperty("background-color");
+        document.body.style.removeProperty("background-image");
+        document.body.style.removeProperty("color");
+      }
+      return;
+    }
+    if (!p) return;
+    const rootEl = document.documentElement;
+    if (themeKey) rootEl.setAttribute("data-theme", themeKey);
+
+    const vars = {
+      "--bg": p.bg,
+      "--bg-canvas": p.bg,
+      "--bg-wallpaper": p.wallpaper,
+      "--bg-gradient": p.wallpaper,
+      "--bg-primary": p.bg,
+      "--bg-secondary": p.panel,
+      "--bg-tertiary": p.elevated,
+      "--background": p.bg,
+      "--background-color": p.bg,
+      "--surface": p.panel,
+      "--surface-panel": p.panel,
+      "--surface-window": p.panel,
+      "--surface-elevated": p.elevated,
+      "--surface-hover": p.hover,
+      "--card": p.panel,
+      "--card-bg": p.panel,
+      "--panel-bg": p.panel,
+      "--text": p.text,
+      "--text-primary": p.text,
+      "--text-secondary": p.muted,
+      "--text-muted": p.muted,
+      "--fg": p.text,
+      "--foreground": p.text,
+      "--color-text": p.text,
+      "--accent": p.accent,
+      "--primary": p.accent,
+      "--primary-color": p.accent,
+      "--accent-color": p.accent,
+      "--accent-secondary": p.accentSecondary,
+      "--secondary": p.accentSecondary,
+      "--accent-soft": p.accentSoft,
+      "--accent-contrast": p.accentContrast,
+      "--border": p.border,
+      "--border-color": p.border,
+      "--border-subtle": p.border,
+      "--border-strong": p.border
+    };
+
+    for (const [k, v] of Object.entries(vars)) {
+      rootEl.style.setProperty(k, v);
+      if (document.body) document.body.style.setProperty(k, v);
+    }
+
+    if (document.body) {
+      document.body.style.setProperty("background-color", p.bg, "important");
+      document.body.style.setProperty("background-image", p.wallpaper, "important");
+      document.body.style.setProperty("color", p.text, "important");
+    }
+  }
+
+  function navigateGustTarget(targetUrl) {
+    const abs = resolveGustUrl(targetUrl);
+    if (!abs) return;
+    try {
+      activeSiteOrigin = new URL(abs).origin + "/";
+    } catch {}
+    try {
+      window.parent.postMessage({ type: "AETHER_GUST_NAVIGATE", url: abs }, "*");
+    } catch {
+      window.location.href = abs;
+    }
+  }
+
+  function findLinkFromEvent(e) {
+    const path = typeof e.composedPath === "function" ? e.composedPath() : [];
+    for (const node of path) {
+      if (node && node.tagName === "A" && (node.hasAttribute("href") || node.hasAttribute("data-resolved-href"))) {
+        return node;
+      }
+    }
+    return e.target && e.target.closest ? e.target.closest("a[href], a[data-resolved-href]") : null;
+  }
+
+  document.addEventListener("click", function(e) {
+    const anchor = findLinkFromEvent(e);
+    if (!anchor) return;
+    const rawHref = (anchor.getAttribute("data-resolved-href") || anchor.getAttribute("href") || "").trim();
+    if (!rawHref || rawHref.startsWith("#")) return;
+    if (rawHref.startsWith("javascript:") || rawHref.startsWith("mailto:") || rawHref.startsWith("tel:")) {
+      return;
+    }
+    const absUrl = resolveGustUrl(rawHref);
+    if (!absUrl) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation?.();
+    navigateGustTarget(absUrl);
+  }, true);
+
+  document.addEventListener("submit", function(e) {
+    const form = e.target;
+    if (!form || form.tagName !== "FORM") return;
+    const actionRaw = form.getAttribute("action") || getCurrentSiteBase();
+    const absAction = resolveGustUrl(actionRaw);
+    if (!absAction) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const u = new URL(absAction);
+    const fd = new FormData(form);
+    for (const [k, v] of fd.entries()) {
+      u.searchParams.set(k, String(v));
+    }
+    navigateGustTarget(u.href);
+  }, true);
+
+  const origOpen = window.open;
+  window.open = function(url, target, features) {
+    const abs = resolveGustUrl(url);
+    if (abs) {
+      navigateGustTarget(abs);
+      return null;
+    }
+    return origOpen ? origOpen.call(window, url, target, features) : null;
+  };
+
+  window.addEventListener("message", function(ev) {
+    const d = ev.data;
+    if (!d) return;
+    if (d.type === "AETHER_THEME_SYNC") {
+      const pal = d.palette || THEMES[d.theme] || THEMES.obsidian;
+      applyPaletteToDom(pal, d.theme, d.enabled !== false);
+    } else if (d.type === "AETHER_GUST_NAVIGATE" && d.url) {
+      const abs = resolveGustUrl(d.url, GUST_BASE) || d.url;
+      try {
+        activeSiteOrigin = new URL(abs).origin + "/";
+      } catch {}
+      document.querySelectorAll("input").forEach((inp) => {
+        const ph = (inp.placeholder || "").toLowerCase();
+        const tp = (inp.type || "").toLowerCase();
+        if (tp === "url" || ph.includes("http") || ph.includes("url") || ph.includes("search") || ph.includes("address")) {
+          inp.value = abs;
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+          inp.dispatchEvent(new Event("change", { bubbles: true }));
+          const form = inp.closest("form");
+          if (form) {
+            form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+          } else {
+            inp.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, bubbles: true }));
+          }
+        }
+      });
+      window.parent.postMessage({ type: "AETHER_PROXY_NAVIGATE", url: abs }, "*");
+    }
+  });
+
+  fixMediaElements(document);
+  window.addEventListener("DOMContentLoaded", () => {
+    fixMediaElements(document);
+    applyPaletteToDom(THEMES.obsidian, "obsidian", colorSyncActive);
+  });
+  window.addEventListener("load", () => {
+    fixMediaElements(document);
+  });
+  try {
+    const obs = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        m.addedNodes.forEach((n) => {
+          if (n.nodeType === 1) fixMediaElements(n);
+        });
+      }
+    });
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+  } catch {}
+})();
+<\/script>`;
+    }
+
+    function rewriteGustHtmlBeforeInject(rawHtml, themeKey) {
+      let out = rawHtml.replace(/<style id="aether-gust-theme-bridge">[\s\S]*?<\/style>/gi, "");
+      out = out.replace(/<script id="aether-gust-bridge-script">[\s\S]*?<\/script>/gi, "");
+
+      if (!/<base\b/i.test(out)) {
+        const baseTag = `<base href="${GUST_BASE_URL}" />`;
+        if (/<head[^>]*>/i.test(out)) {
+          out = out.replace(/<head([^>]*)>/i, `<head$1>\n  ${baseTag}`);
+        } else {
+          out = `${baseTag}\n${out}`;
+        }
+      }
+
+      out = out.replace(
+        /\b(src|poster|data-src|data-lazy-src|data-original)\s*=\s*(["'])(\/(?!\/)[^"']*|\.(?:\/|\.)[^"']*)\2/gi,
+        (_m, attr, quote, relPath) => {
+          try {
+            const abs = new URL(relPath, GUST_BASE_URL).href;
+            return `${attr}=${quote}${abs}${quote}`;
+          } catch {
+            return `${attr}=${quote}${relPath}${quote}`;
+          }
+        }
+      );
+
+      const styleTag = buildThemeBridgeStyleTag(themeKey);
+      if (/<\/head>/i.test(out)) {
+        out = out.replace(/<\/head>/i, `${styleTag}\n</head>`);
+      } else {
+        out = `${styleTag}\n${out}`;
+      }
+
+      const bridgeScript = buildGustLinkAndImageBridgeScript(GUST_BASE_URL);
+      if (/<\/body>/i.test(out)) {
+        out = out.replace(/<\/body>/i, `${bridgeScript}\n</body>`);
+      } else {
+        out = `${out}\n${bridgeScript}`;
+      }
+
+      return out;
+    }
+
+    function syncGustTheme(themeKey = root.getAttribute("data-theme") || "obsidian") {
+      if (!gustFrame || !gustFrame.contentWindow) return;
+      const palette = THEME_META[themeKey] || THEME_META.obsidian;
+      gustFrame.contentWindow.postMessage(
+        { type: "AETHER_THEME_SYNC", theme: themeKey, palette, enabled: gustColorEnabled },
+        "*"
+      );
+      try {
+        const doc = gustFrame.contentDocument;
+        if (doc && (doc.head || doc.documentElement)) {
+          let el = doc.getElementById("aether-gust-theme-bridge");
+          if (!el) {
+            el = doc.createElement("style");
+            el.id = "aether-gust-theme-bridge";
+            (doc.head || doc.documentElement).appendChild(el);
+          }
+          el.textContent = gustColorEnabled ? buildGustThemeCss(themeKey) : "";
+        }
+      } catch {}
+    }
+
+    async function loadGustIntoFrame(forceDownload = false) {
+      if (!installedApps.has("gust")) return;
+      const currentTheme = root.getAttribute("data-theme") || "obsidian";
+      let htmlSource = null;
+
+      if (!forceDownload) {
+        try {
+          htmlSource = localStorage.getItem(GUST_STORAGE_KEY);
+        } catch (err) {
+          console.warn("localStorage read error:", err);
+        }
+      }
+
+      if (!htmlSource) {
+        refreshGustBtn.disabled = true;
+        if (clearGustStorageBtn) clearGustStorageBtn.disabled = true;
+        setGustStatus("Downloading GUST v4...", "");
+        try {
+          const res = await fetch(GUST_SOURCE_URL, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          htmlSource = await res.text();
+          const saved = writeGustToStorageWithRetry(htmlSource);
+          if (saved.ok) {
+            setGustStatus(
+              saved.reclaimed
+                ? "GUST v4 cached after freeing space · Synced to Aether"
+                : "GUST v4 saved in localStorage · Synced to Aether",
+              "ok"
+            );
+          } else {
+            setGustStatus(`Memory only (storage full: ${saved.error})`, "error");
+          }
+        } catch (err) {
+          setGustStatus(`Fetch failed: ${err?.message || "Network error"}`, "error");
+          refreshGustBtn.disabled = false;
+          if (clearGustStorageBtn) clearGustStorageBtn.disabled = false;
+          return;
+        } finally {
+          refreshGustBtn.disabled = false;
+          if (clearGustStorageBtn) clearGustStorageBtn.disabled = false;
+        }
+      } else {
+        setGustStatus("GUST v4 saved in localStorage · Synced to Aether", "ok");
+      }
+
+      refreshStorageStats();
+      gustFrame.srcdoc = rewriteGustHtmlBeforeInject(htmlSource, currentTheme);
+    }
+
+    gustFrame.addEventListener("load", () => {
+      syncGustTheme(root.getAttribute("data-theme") || "obsidian");
+    });
+
+    refreshGustBtn.addEventListener("click", () => loadGustIntoFrame(true));
+    refreshStorageStats();
+    loadGustIntoFrame(false);
+
+    function setTheme(themeKey) {
+      if (!THEME_META[themeKey]) return;
+      root.setAttribute("data-theme", themeKey);
+      activeThemeName.textContent = THEME_META[themeKey].label;
+      sysThemeLabel.textContent = themeKey;
+      document.querySelectorAll(".theme-card").forEach((card) => {
+        card.classList.toggle("active", card.dataset.themeChoice === themeKey);
+      });
+      syncGustTheme(themeKey);
+    }
+
+    document.querySelectorAll(".theme-card").forEach((card) => {
+      card.addEventListener("click", () => setTheme(card.dataset.themeChoice));
+    });
+
+    // Window Management & Bounds Clamping
+    const TITLEBAR_MIN_VISIBLE_Y = 40;
+    const WINDOW_MIN_VISIBLE_X = 120;
+
+    function getMaxWindowTop() {
+      const titlebarHeight = TITLEBAR_MIN_VISIBLE_Y;
+      return Math.max(0, workspace.clientHeight - titlebarHeight);
+    }
+
+    function getMaxWindowLeft(winWidth) {
+      const keepVisible = Math.min(WINDOW_MIN_VISIBLE_X, winWidth);
+      return Math.max(0, workspace.clientWidth - keepVisible);
+    }
+
+    function clampWindowPosition(win) {
+      if (win.classList.contains("maximized")) return;
+      const maxTop = getMaxWindowTop();
+      const maxLeft = getMaxWindowLeft(win.offsetWidth || 320);
+      const nextTop = Math.min(maxTop, Math.max(0, win.offsetTop));
+      const nextLeft = Math.min(maxLeft, Math.max(0, win.offsetLeft));
+      win.style.top = `${nextTop}px`;
+      win.style.left = `${nextLeft}px`;
+    }
+
+    function clampAllWindows() {
+      document.querySelectorAll(".window.open:not(.minimized)").forEach(clampWindowPosition);
+    }
+
+    function updateActiveAppLabelFromOpenWindows() {
+      const visible = [...document.querySelectorAll(".window.open:not(.minimized)")];
+      if (visible.length === 0) {
+        activeAppLabel.textContent = "Desktop";
+        return;
+      }
+      visible.sort((a, b) => (parseInt(a.style.zIndex || "10", 10) - parseInt(b.style.zIndex || "10", 10)));
+      const topWin = visible[visible.length - 1];
+      activeAppLabel.textContent = topWin.dataset.app || "AetherOS";
+    }
+
+    function closeWindow(appKey, updateLabel = true) {
+      const win = document.getElementById(`win-${appKey}`);
+      if (!win) return;
+      win.classList.remove("open", "focused", "minimized");
+      syncDockIndicators();
+      if (updateLabel) updateActiveAppLabelFromOpenWindows();
+    }
+
+    function addResizeHandles(win) {
+      ["n", "s", "e", "w", "nw", "ne", "sw", "se"].forEach((dir) => {
+        const handle = document.createElement("div");
+        handle.className = `resize-handle resize-${dir}`;
+        win.appendChild(handle);
+
+        handle.addEventListener("mousedown", (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          if (win.classList.contains("maximized")) return;
+          focusWindow(win);
+
+          const startX = e.clientX;
+          const startY = e.clientY;
+          const startLeft = win.offsetLeft;
+          const startTop = win.offsetTop;
+          const startWidth = win.offsetWidth;
+          const startHeight = win.offsetHeight;
+          const minW = parseInt(getComputedStyle(win).minWidth, 10) || 320;
+          const minH = parseInt(getComputedStyle(win).minHeight, 10) || 220;
+
+          function onResizeMove(ev) {
+            const dx = ev.clientX - startX;
+            const dy = ev.clientY - startY;
+            let nextLeft = startLeft;
+            let nextTop = startTop;
+            let nextW = startWidth;
+            let nextH = startHeight;
+
+            if (dir.includes("e")) nextW = Math.max(minW, startWidth + dx);
+            if (dir.includes("s")) nextH = Math.max(minH, startHeight + dy);
+            if (dir.includes("w")) {
+              const wCandidate = Math.max(minW, startWidth - dx);
+              nextLeft = startLeft + (startWidth - wCandidate);
+              nextW = wCandidate;
+            }
+            if (dir.includes("n")) {
+              const hCandidate = Math.max(minH, startHeight - dy);
+              nextTop = startTop + (startHeight - hCandidate);
+              nextH = hCandidate;
+            }
+
+            const maxTop = getMaxWindowTop();
+            const maxLeft = getMaxWindowLeft(nextW);
+
+            nextLeft = Math.min(maxLeft, Math.max(0, nextLeft));
+            nextTop = Math.min(maxTop, Math.max(0, nextTop));
+
+            win.style.left = `${nextLeft}px`;
+            win.style.top = `${nextTop}px`;
+            win.style.width = `${nextW}px`;
+            win.style.height = `${nextH}px`;
+          }
+
+          function onResizeUp() {
+            window.removeEventListener("mousemove", onResizeMove);
+            window.removeEventListener("mouseup", onResizeUp);
+          }
+
+          window.addEventListener("mousemove", onResizeMove);
+          window.addEventListener("mouseup", onResizeUp);
+        });
+      });
+    }
+
+    function focusWindow(win) {
+      document.querySelectorAll(".window").forEach((w) => w.classList.remove("focused"));
+      win.classList.remove("minimized");
+      win.classList.add("open", "focused");
+      topZ += 1;
+      win.style.zIndex = topZ;
+      activeAppLabel.textContent = win.dataset.app || "AetherOS";
+      clampWindowPosition(win);
+      syncDockIndicators();
+    }
+
+    function openApp(appKey) {
+      if (!isAppInstalled(appKey)) {
+        openApp("appstore");
+        setStoreStatus("That app is not currently installed. Click Get to install it.", "");
+        return;
+      }
+      const win = document.getElementById(`win-${appKey}`);
+      if (!win) return;
+      if (win.classList.contains("open") && win.classList.contains("focused") && !win.classList.contains("minimized")) {
+        win.classList.add("minimized");
+        win.classList.remove("focused");
+        updateActiveAppLabelFromOpenWindows();
+        syncDockIndicators();
+        return;
+      }
+      focusWindow(win);
+    }
+
+    function syncDockIndicators() {
+      document.querySelectorAll(".dock-btn[data-open]").forEach((btn) => {
+        const win = document.getElementById(`win-${btn.dataset.open}`);
+        const isOpen = Boolean(win && win.classList.contains("open"));
+        const isMin = Boolean(isOpen && win.classList.contains("minimized"));
+        btn.classList.toggle("running", isOpen);
+        btn.classList.toggle("minimized-app", isMin);
+      });
+    }
+
+    document.querySelectorAll("[data-open]").forEach((trigger) => {
+      trigger.addEventListener("click", () => openApp(trigger.dataset.open));
+    });
+
+    document.querySelectorAll(".window").forEach((win) => {
+      addResizeHandles(win);
+      win.addEventListener("mousedown", () => focusWindow(win));
+
+      const minBtn = win.querySelector(".win-btn.minimize");
+      const closeBtn = win.querySelector(".win-btn.close");
+      const maxBtn = win.querySelector(".win-btn.maximize");
+      const titlebar = win.querySelector(".titlebar");
+
+      minBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        win.classList.add("minimized");
+        win.classList.remove("focused");
+        syncDockIndicators();
+        updateActiveAppLabelFromOpenWindows();
+      });
+
+      closeBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        win.classList.remove("open", "focused", "minimized");
+        syncDockIndicators();
+        updateActiveAppLabelFromOpenWindows();
+      });
+
+      maxBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        win.classList.toggle("maximized");
+        focusWindow(win);
+      });
+
+      titlebar?.addEventListener("mousedown", (e) => {
+        if (e.target.closest(".win-btn") || win.classList.contains("maximized")) return;
+        focusWindow(win);
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const origLeft = win.offsetLeft;
+        const origTop = win.offsetTop;
+
+        function onMove(moveEvent) {
+          const maxTop = getMaxWindowTop();
+          const maxLeft = getMaxWindowLeft(win.offsetWidth);
+          const nextLeft = Math.min(maxLeft, Math.max(0, origLeft + (moveEvent.clientX - startX)));
+          const nextTop = Math.min(maxTop, Math.max(0, origTop + (moveEvent.clientY - startY)));
+          win.style.left = `${nextLeft}px`;
+          win.style.top = `${nextTop}px`;
+        }
+
+        function onUp() {
+          window.removeEventListener("mousemove", onMove);
+          window.removeEventListener("mouseup", onUp);
+        }
+
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+      });
+    });
+
+    const toggleShortcuts = document.getElementById("toggle-shortcuts");
+    toggleShortcuts.addEventListener("click", () => {
+      toggleShortcuts.classList.toggle("on");
+      desktopIcons.style.display = toggleShortcuts.classList.contains("on") ? "grid" : "none";
+    });
+
+    const toggleClock = document.getElementById("toggle-clock");
+    toggleClock.addEventListener("click", () => {
+      toggleClock.classList.toggle("on");
+      use24Hour = toggleClock.classList.contains("on");
+      updateClock();
+    });
+
+    document.getElementById("clear-note-btn").addEventListener("click", () => {
+      document.getElementById("note-body").value = "";
+    });
+
+    // =========================================================================
+    // Browser App: Resilient Image/CSS Proxy + In-Frame Link Interception
+    // =========================================================================
+    const fetchBtn = document.getElementById("fetchBtn");
+    const targetUrlInput = document.getElementById("targetUrl");
+    const proxyFrame = document.getElementById("proxyFrame");
+
+    function setBrowserStatus(message, state = "") {
+      browserStatus.textContent = message;
+      browserStatus.classList.remove("error", "ok");
+      if (state) browserStatus.classList.add(state);
+    }
+
+    function revokePreviousBlobs() {
+      for (const url of activeBlobUrls) {
+        try { URL.revokeObjectURL(url); } catch {}
+      }
+      activeBlobUrls = [];
+    }
+
+    function registerBlob(blob) {
+      const url = URL.createObjectURL(blob);
+      activeBlobUrls.push(url);
+      return url;
+    }
+
+    function resolveAbsoluteUrl(rawRef, baseUrl) {
+      if (!rawRef) return null;
+      const trimmed = rawRef.trim();
+      if (
+        !trimmed ||
+        trimmed.startsWith("data:") ||
+        trimmed.startsWith("blob:") ||
+        trimmed.startsWith("javascript:") ||
+        trimmed.startsWith("mailto:") ||
+        trimmed.startsWith("tel:") ||
+        trimmed.startsWith("#")
+      ) {
+        return null;
+      }
+      try {
+        return new URL(trimmed, baseUrl).href;
+      } catch {
+        return null;
+      }
+    }
+
+    function inferMimeFromUrlAndHeader(absUrl, rawHeader) {
+      const cleanHeader = (rawHeader || "").split(";")[0].trim().toLowerCase();
+      if (cleanHeader && cleanHeader !== "application/octet-stream" && cleanHeader !== "text/plain") {
+        return cleanHeader;
+      }
+      const lower = absUrl.toLowerCase();
+      if (lower.endsWith(".png")) return "image/png";
+      if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+      if (lower.endsWith(".webp")) return "image/webp";
+      if (lower.endsWith(".gif")) return "image/gif";
+      if (lower.endsWith(".svg")) return "image/svg+xml";
+      if (lower.endsWith(".ico")) return "image/x-icon";
+      if (lower.endsWith(".avif")) return "image/avif";
+      if (lower.endsWith(".css")) return "text/css";
+      return cleanHeader || "image/png";
+    }
+
+    async function extractBytesFromResponse(res) {
+      if (!res) return null;
+      if (typeof res.arrayBuffer === "function") {
+        try {
+          const ab = await res.arrayBuffer();
+          if (ab && ab.byteLength > 0) return new Uint8Array(ab);
+        } catch {}
+      }
+      if (typeof res.blob === "function") {
+        try {
+          const b = await res.blob();
+          if (b && b.size > 0 && typeof b.arrayBuffer === "function") {
+            return new Uint8Array(await b.arrayBuffer());
+          }
+        } catch {}
+      }
+      if (typeof res.text === "function") {
+        try {
+          const txt = await res.text();
+          if (txt && txt.length > 0) {
+            return new TextEncoder().encode(txt);
+          }
+        } catch {}
+      }
+      return null;
+    }
+
+    function bytesToBase64DataUrl(bytes, mimeType) {
+      let binary = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return `data:${mimeType};base64,${btoa(binary)}`;
+    }
+
+    async function proxyAssetToUrl(rawRef, baseUrl, cache, preferDataUri = false) {
+      const absUrl = resolveAbsoluteUrl(rawRef, baseUrl);
+      if (!absUrl) return rawRef;
+      if (cache.has(absUrl)) return cache.get(absUrl);
+
+      const task = (async () => {
+        try {
+          const res = await libcurl.fetch(absUrl);
+          if (res && typeof res.ok === "boolean" && !res.ok) {
+            return absUrl;
+          }
+          const bytes = await extractBytesFromResponse(res);
+          if (!bytes || bytes.length === 0) return absUrl;
+
+          const headerType =
+            res.headers && typeof res.headers.get === "function" ? res.headers.get("content-type") : "";
+          const mime = inferMimeFromUrlAndHeader(absUrl, headerType);
+
+          if (preferDataUri && bytes.length < 2_500_000) {
+            return bytesToBase64DataUrl(bytes, mime);
+          }
+          return registerBlob(new Blob([bytes], { type: mime }));
+        } catch {
+          return absUrl;
+        }
+      })();
+
+      cache.set(absUrl, task);
+      return task;
+    }
+
+    async function rewriteCssUrls(cssText, cssBaseUrl, cache, depth = 0) {
+      if (!cssText || depth > 3) return cssText;
+
+      const importRegex = /@import\s+(?:url\(\s*(['"]?)([^'")]+)\1\s*\)|(['"])([^'"]+)\3)([^;]*);/gi;
+      const importMatches = [...cssText.matchAll(importRegex)];
+      let processedCss = cssText;
+
+      for (const match of importMatches) {
+        const rawImportUrl = match[2] || match[4];
+        const absImportUrl = resolveAbsoluteUrl(rawImportUrl, cssBaseUrl);
+        if (!absImportUrl) continue;
+        try {
+          const importedRes = await libcurl.fetch(absImportUrl);
+          const importedText = await importedRes.text();
+          const rewrittenImported = await rewriteCssUrls(importedText, absImportUrl, cache, depth + 1);
+          processedCss = processedCss.replace(match[0], rewrittenImported);
+        } catch {}
+      }
+
+      const urlRegex = /url\(\s*(['"]?)([^'")]+)\1\s*\)/gi;
+      const urlMatches = [...processedCss.matchAll(urlRegex)];
+      if (urlMatches.length === 0) return processedCss;
+
+      const replacements = new Map();
+      await Promise.all(
+        urlMatches.map(async (match) => {
+          const rawUrl = match[2];
+          if (replacements.has(rawUrl)) return;
+          const proxiedUrl = await proxyAssetToUrl(rawUrl, cssBaseUrl, cache, true);
+          replacements.set(rawUrl, proxiedUrl);
+        })
+      );
+
+      return processedCss.replace(urlRegex, (_full, _quote, rawUrl) => {
+        const mapped = replacements.get(rawUrl) || rawUrl;
+        return `url("${mapped}")`;
+      });
+    }
+
+    async function rewriteSrcset(srcsetValue, baseUrl, cache) {
+      if (!srcsetValue) return srcsetValue;
+      const parts = srcsetValue.split(",").map((part) => part.trim()).filter(Boolean);
+      const rewritten = await Promise.all(
+        parts.map(async (entry) => {
+          const spaceIdx = entry.search(/\s/);
+          const rawUrl = spaceIdx === -1 ? entry : entry.slice(0, spaceIdx);
+          const descriptor = spaceIdx === -1 ? "" : entry.slice(spaceIdx);
+          const proxied = await proxyAssetToUrl(rawUrl, baseUrl, cache, true);
+          return `${proxied}${descriptor}`;
+        })
+      );
+      return rewritten.join(", ");
+    }
+
+    function createLinkBridgeScript(effectiveBase) {
+      const safeBase = JSON.stringify(effectiveBase);
+      return `<script>
+(function() {
+  const PAGE_BASE = ${safeBase};
+  function toAbs(href) {
+    if (!href) return null;
+    const t = href.trim();
+    if (!t || t.startsWith("#") || t.startsWith("javascript:") || t.startsWith("mailto:") || t.startsWith("tel:")) return null;
+    try { return new URL(t, PAGE_BASE).href; } catch { return null; }
+  }
+  document.addEventListener("click", function(e) {
+    const anchor = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!anchor) return;
+    const targetUrl = toAbs(anchor.getAttribute("href"));
+    if (!targetUrl) return;
+    e.preventDefault();
+    e.stopPropagation();
+    window.parent.postMessage({ type: "AETHER_PROXY_NAVIGATE", url: targetUrl }, "*");
+  }, true);
+  document.addEventListener("submit", function(e) {
+    const form = e.target;
+    if (!form || !form.action) return;
+    const actionAbs = toAbs(form.getAttribute("action") || PAGE_BASE);
+    if (!actionAbs) return;
+    e.preventDefault();
+    const method = (form.method || "get").toUpperCase();
+    if (method === "GET") {
+      const u = new URL(actionAbs);
+      const fd = new FormData(form);
+      for (const [k, v] of fd.entries()) u.searchParams.set(k, String(v));
+      window.parent.postMessage({ type: "AETHER_PROXY_NAVIGATE", url: u.href }, "*");
+    }
+  }, true);
+})();
+<\/script>`;
+    }
+
+    async function buildProxiedDocument(rawHtml, pageBaseUrl) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(rawHtml, "text/html");
+      const assetCache = new Map();
+
+      const baseEl = doc.querySelector("base[href]");
+      const effectiveBase = baseEl
+        ? resolveAbsoluteUrl(baseEl.getAttribute("href"), pageBaseUrl) || pageBaseUrl
+        : pageBaseUrl;
+      if (baseEl) baseEl.remove();
+
+      const tasks = [];
+
+      doc.querySelectorAll('link[rel~="stylesheet"][href], link[rel="preload"][as="style"][href]').forEach((link) => {
+        const absCssUrl = resolveAbsoluteUrl(link.getAttribute("href"), effectiveBase);
+        if (!absCssUrl) return;
+        tasks.push(
+          (async () => {
+            try {
+              const res = await libcurl.fetch(absCssUrl);
+              const cssText = await res.text();
+              const rewrittenCss = await rewriteCssUrls(cssText, absCssUrl, assetCache);
+              link.setAttribute("href", registerBlob(new Blob([rewrittenCss], { type: "text/css" })));
+              link.removeAttribute("integrity");
+            } catch {
+              link.setAttribute("href", absCssUrl);
+            }
+          })()
+        );
+      });
+
+      doc.querySelectorAll("style").forEach((styleTag) => {
+        const cssText = styleTag.textContent;
+        if (!cssText || (!cssText.includes("url(") && !cssText.includes("@import"))) return;
+        tasks.push(
+          (async () => {
+            styleTag.textContent = await rewriteCssUrls(cssText, effectiveBase, assetCache);
+          })()
+        );
+      });
+
+      doc.querySelectorAll("[style]").forEach((el) => {
+        const inlineStyle = el.getAttribute("style");
+        if (!inlineStyle || !inlineStyle.includes("url(")) return;
+        tasks.push(
+          (async () => {
+            el.setAttribute("style", await rewriteCssUrls(inlineStyle, effectiveBase, assetCache));
+          })()
+        );
+      });
+
+      doc.querySelectorAll("img, input[type='image'], video[poster]").forEach((el) => {
+        const srcAttr = el.getAttribute("src") || el.getAttribute("data-src") || el.getAttribute("data-lazy-src");
+        if (srcAttr) {
+          tasks.push(
+            (async () => {
+              el.setAttribute("src", await proxyAssetToUrl(srcAttr, effectiveBase, assetCache, true));
+            })()
+          );
+        }
+
+        const posterAttr = el.getAttribute("poster");
+        if (posterAttr) {
+          tasks.push(
+            (async () => {
+              el.setAttribute("poster", await proxyAssetToUrl(posterAttr, effectiveBase, assetCache, true));
+            })()
+          );
+        }
+
+        const srcsetAttr = el.getAttribute("srcset") || el.getAttribute("data-srcset");
+        if (srcsetAttr) {
+          tasks.push(
+            (async () => {
+              el.setAttribute("srcset", await rewriteSrcset(srcsetAttr, effectiveBase, assetCache));
+            })()
+          );
+        }
+      });
+
+      doc.querySelectorAll("picture source[srcset]").forEach((source) => {
+        const srcsetAttr = source.getAttribute("srcset");
+        if (!srcsetAttr) return;
+        tasks.push(
+          (async () => {
+            source.setAttribute("srcset", await rewriteSrcset(srcsetAttr, effectiveBase, assetCache));
+          })()
+        );
+      });
+
+      doc.querySelectorAll("image").forEach((svgImg) => {
+        const href = svgImg.getAttribute("href") || svgImg.getAttribute("xlink:href");
+        if (!href) return;
+        tasks.push(
+          (async () => {
+            const proxied = await proxyAssetToUrl(href, effectiveBase, assetCache, true);
+            svgImg.setAttribute("href", proxied);
+            if (svgImg.hasAttribute("xlink:href")) svgImg.setAttribute("xlink:href", proxied);
+          })()
+        );
+      });
+
+      await Promise.all(tasks);
+
+      const bridgeContainer = doc.createElement("div");
+      bridgeContainer.innerHTML = createLinkBridgeScript(effectiveBase);
+      const bridgeScript = bridgeContainer.firstElementChild;
+      if (bridgeScript && doc.body) {
+        doc.body.appendChild(bridgeScript);
+      }
+
+      return {
+        html: "<!DOCTYPE html>\n" + doc.documentElement.outerHTML,
+        assetCount: assetCache.size
+      };
+    }
+
+    async function fetchAndInjectPage(overrideUrl = null) {
+      let targetUrl = (typeof overrideUrl === "string" ? overrideUrl : targetUrlInput.value).trim();
+      if (!targetUrl) return;
+      if (!/^https?:\/\//i.test(targetUrl)) {
+        targetUrl = `https://${targetUrl}`;
+      }
+      targetUrlInput.value = targetUrl;
+
+      if (typeof libcurl === "undefined") {
+        setBrowserStatus("libcurl.js failed to load. Check network access.", "error");
+        return;
+      }
+
+      fetchBtn.disabled = true;
+      setBrowserStatus(`Fetching ${targetUrl} via ${wispEndpoint}...`);
+
+      try {
+        libcurl.set_websocket(wispEndpoint);
+        const response = await libcurl.fetch(targetUrl);
+        const finalUrl = response.url || targetUrl;
+        targetUrlInput.value = finalUrl;
+        const htmlContent = await response.text();
+
+        setBrowserStatus(`Proxying stylesheets, images & links for ${finalUrl}...`);
+        const { html: rewrittenHtml, assetCount } = await buildProxiedDocument(htmlContent, finalUrl);
+
+        revokePreviousBlobs();
+        proxyFrame.src = registerBlob(new Blob([rewrittenHtml], { type: "text/html" }));
+        setBrowserStatus(`Loaded ${finalUrl} (${response.status || 200}) — ${assetCount} assets proxied`, "ok");
+      } catch (err) {
+        console.error("Error fetching via libcurl.js:", err);
+        setBrowserStatus(`Fetch error: ${err?.message || "Unable to load page"}`, "error");
+      } finally {
+        fetchBtn.disabled = false;
+      }
+    }
+
+    window.addEventListener("message", (event) => {
+      const data = event.data;
+      if (!data || !data.url) return;
+
+      if (data.type === "AETHER_PROXY_NAVIGATE" && event.source === proxyFrame.contentWindow) {
+        fetchAndInjectPage(data.url);
+        return;
+      }
+
+      if (data.type === "AETHER_GUST_NAVIGATE" && event.source === gustFrame.contentWindow) {
+        const absUrl = data.url;
+        setGustStatus(`Opened in Browser: ${absUrl}`, "ok");
+        openApp("browser");
+        fetchAndInjectPage(absUrl);
+      }
+    });
+
+    fetchBtn.addEventListener("click", () => fetchAndInjectPage());
+    targetUrlInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") fetchAndInjectPage();
+    });
+
+    // Pollinations AI
+    const aiMessages = document.getElementById("aiMessages");
+    const aiPromptInput = document.getElementById("aiPromptInput");
+    const aiSendBtn = document.getElementById("aiSendBtn");
+    const aiModelSelect = document.getElementById("aiModelSelect");
+
+    function appendAiMessage(text, role = "assistant") {
+      const div = document.createElement("div");
+      div.className = `ai-msg ${role}`;
+      div.textContent = text;
+      aiMessages.appendChild(div);
+      aiMessages.scrollTop = aiMessages.scrollHeight;
+    }
+
+    async function sendAiPrompt() {
+      const prompt = aiPromptInput.value.trim();
+      if (!prompt || aiSendBtn.disabled) return;
+      if (typeof libcurl === "undefined") {
+        appendAiMessage("libcurl.js is not loaded; cannot proxy Pollinations request.", "error");
+        return;
+      }
+
+      appendAiMessage(prompt, "user");
+      aiPromptInput.value = "";
+      aiSendBtn.disabled = true;
+
+      const thinkingEl = document.createElement("div");
+      thinkingEl.className = "ai-msg assistant";
+      thinkingEl.textContent = "Thinking via Wisp...";
+      aiMessages.appendChild(thinkingEl);
+      aiMessages.scrollTop = aiMessages.scrollHeight;
+
+      try {
+        libcurl.set_websocket(wispEndpoint);
+        const model = encodeURIComponent(aiModelSelect.value);
+        const endpointUrl = `https://text.pollinations.ai/${encodeURIComponent(prompt)}?model=${model}`;
+        const res = await Promise.race([
+          libcurl.fetch(endpointUrl),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Request timed out")), 20000))
+        ]);
+        const replyText = (await res.text()).trim();
+        thinkingEl.textContent = replyText || "Empty response from Pollinations.";
+      } catch (err) {
+        thinkingEl.className = "ai-msg error";
+        thinkingEl.textContent = `Wisp / Pollinations error: ${err?.message || "Request failed"}`;
+      } finally {
+        aiSendBtn.disabled = false;
+        aiMessages.scrollTop = aiMessages.scrollHeight;
+      }
+    }
+
+    aiSendBtn.addEventListener("click", sendAiPrompt);
+    aiPromptInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendAiPrompt();
+    });
+
+    // HTML Studio
+    const htmlCodeInput = document.getElementById("htmlCodeInput");
+    const htmlPreviewFrame = document.getElementById("htmlPreviewFrame");
+    const runHtmlBtn = document.getElementById("runHtmlBtn");
+
+    function runHtmlPreview() {
+      htmlPreviewFrame.srcdoc = htmlCodeInput.value;
+    }
+
+    runHtmlBtn.addEventListener("click", runHtmlPreview);
+    runHtmlPreview();
+
+    // Calculator
+    const calcExprEl = document.getElementById("calcExpr");
+    const calcValueEl = document.getElementById("calcValue");
+    let calcExpr = "";
+
+    function safeEvalMath(expr) {
+      const sanitized = expr.replace(/[^0-9+\-*/.%() ]/g, "");
+      if (!sanitized.trim()) return "0";
+      const result = Function(`"use strict"; return (${sanitized});`)();
+      if (!Number.isFinite(result)) return "Error";
+      return String(Math.round(result * 1e10) / 1e10);
+    }
+
+    function handleCalcKey(key) {
+      if (key === "C") {
+        calcExpr = "";
+        calcExprEl.textContent = "";
+        calcValueEl.textContent = "0";
+        return;
+      }
+      if (key === "DEL") {
+        calcExpr = calcExpr.slice(0, -1);
+        calcExprEl.textContent = calcExpr;
+        calcValueEl.textContent = calcExpr || "0";
+        return;
+      }
+      if (key === "=") {
+        if (!calcExpr) return;
+        const out = safeEvalMath(calcExpr);
+        calcExprEl.textContent = `${calcExpr} =`;
+        calcValueEl.textContent = out;
+        calcExpr = out === "Error" ? "" : out;
+        return;
+      }
+      calcExpr += key;
+      calcExprEl.textContent = calcExpr;
+      calcValueEl.textContent = calcExpr;
+    }
+
+    document.querySelectorAll("[data-calc]").forEach((btn) => {
+      btn.addEventListener("click", () => handleCalcKey(btn.dataset.calc));
+    });
+
+    // Network, Battery, CPU & Memory Telemetry
+    const wifiPill = document.getElementById("wifi-pill");
+    const wifiText = document.getElementById("wifi-text");
+    const sysNetDetail = document.getElementById("sys-net-detail");
+
+    function updateNetworkStatus() {
+      const online = navigator.onLine;
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      const effectiveType = conn && conn.effectiveType ? conn.effectiveType.toUpperCase() : "";
+      const downlink = conn && typeof conn.downlink === "number" ? `${conn.downlink} Mbps` : "";
+
+      wifiPill.classList.toggle("wifi-online", online);
+      wifiPill.classList.toggle("wifi-offline", !online);
+
+      if (!online) {
+        wifiText.textContent = "Offline";
+        sysNetDetail.textContent = "Offline (No network connection)";
+        return;
+      }
+
+      wifiText.textContent = effectiveType || "Online";
+      const parts = ["Online"];
+      if (effectiveType) parts.push(effectiveType);
+      if (downlink) parts.push(downlink);
+      sysNetDetail.textContent = parts.join(" · ");
+    }
+
+    window.addEventListener("online", updateNetworkStatus);
+    window.addEventListener("offline", updateNetworkStatus);
+    if (navigator.connection) {
+      navigator.connection.addEventListener("change", updateNetworkStatus);
+    }
+
+    function formatSeconds(sec) {
+      if (!Number.isFinite(sec) || sec <= 0) return "Calculating...";
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      return h > 0 ? `${h}h ${m}m` : `${m}m`;
+    }
+
+    function applyBatteryState(battery) {
+      const pct = Math.round(battery.level * 100);
+      const charging = battery.charging;
+      const pill = document.getElementById("battery-pill");
+      const text = document.getElementById("battery-text");
+      const iconFill = document.getElementById("battery-icon-fill");
+      const sysBatDetail = document.getElementById("sys-bat-detail");
+
+      text.textContent = `${pct}%`;
+      const fillWidth = Math.max(1.5, Math.round((pct / 100) * 14 * 10) / 10);
+      iconFill.setAttribute("width", String(fillWidth));
+
+      pill.classList.toggle("battery-charging", charging);
+      pill.classList.toggle("battery-low", !charging && pct <= 20);
+
+      sysBatDetail.textContent = charging
+        ? `${pct}% · Charging (${pct === 100 ? "Full" : formatSeconds(battery.chargingTime) + " to full"})`
+        : `${pct}% · Discharging (${formatSeconds(battery.dischargingTime)} left)`;
+    }
+
+    async function initBatteryMonitor() {
+      const text = document.getElementById("battery-text");
+      const sysBatDetail = document.getElementById("sys-bat-detail");
+
+      if (!("getBattery" in navigator)) {
+        text.textContent = "AC";
+        sysBatDetail.textContent = "AC / Telemetry unavailable in this browser";
+        return;
+      }
+
+      try {
+        const battery = await navigator.getBattery();
+        const update = () => applyBatteryState(battery);
+        update();
+        battery.addEventListener("levelchange", update);
+        battery.addEventListener("chargingchange", update);
+        battery.addEventListener("chargingtimechange", update);
+        battery.addEventListener("dischargingtimechange", update);
+      } catch {
+        text.textContent = "AC";
+        sysBatDetail.textContent = "AC / Telemetry restricted";
+      }
+    }
+
+    const cpuHistory = Array(28).fill(0);
+    const memHistory = Array(28).fill(0);
+    let lastTick = performance.now();
+
+    function drawSparkline(canvas, series, maxVal) {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const accent = getComputedStyle(root).getPropertyValue("--accent").trim();
+      const accentSoft = getComputedStyle(root).getPropertyValue("--accent-soft").trim();
+      const step = w / Math.max(1, series.length - 1);
+
+      ctx.beginPath();
+      series.forEach((val, idx) => {
+        const clamped = Math.max(0, Math.min(maxVal, val));
+        const x = idx * step;
+        const y = h - 4 - (clamped / maxVal) * (h - 10);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.lineTo((series.length - 1) * step, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fillStyle = accentSoft;
+      ctx.fill();
+    }
+
+    function sampleCpuAndMemory() {
+      const now = performance.now();
+      const jitterMs = Math.max(0, now - lastTick - 1000);
+      lastTick = now;
+
+      const cpuPct = Math.min(100, Math.max(1, Math.round((jitterMs / 120) * 100)));
+      const cores = navigator.hardwareConcurrency || "N/A";
+      document.getElementById("cpu-val").textContent = `${cpuPct}%`;
+      document.getElementById("cpu-sub").textContent = `Cores: ${cores} · Drift: ${Math.round(jitterMs)}ms`;
+
+      cpuHistory.push(cpuPct);
+      cpuHistory.shift();
+      drawSparkline(document.getElementById("cpuChart"), cpuHistory, 100);
+
+      const perfMem = performance.memory;
+      if (perfMem && perfMem.jsHeapSizeLimit) {
+        const usedMb = Math.round(perfMem.usedJSHeapSize / (1024 * 1024));
+        const limitMb = Math.round(perfMem.jsHeapSizeLimit / (1024 * 1024));
+        const pct = Math.min(100, Math.round((perfMem.usedJSHeapSize / perfMem.jsHeapSizeLimit) * 100));
+        document.getElementById("mem-val").textContent = `${usedMb} MB`;
+        document.getElementById("mem-sub").textContent = `Heap ${pct}% of ${limitMb} MB limit`;
+        memHistory.push(pct);
+      } else if (typeof navigator.deviceMemory === "number") {
+        const gb = navigator.deviceMemory;
+        const pct = Math.min(100, Math.round((gb / 16) * 100));
+        document.getElementById("mem-val").textContent = `${gb} GB`;
+        document.getElementById("mem-sub").textContent = "Reported deviceMemory cap";
+        memHistory.push(pct);
+      } else {
+        document.getElementById("mem-val").textContent = "N/A";
+        document.getElementById("mem-sub").textContent = "Browser hides memory metrics";
+        memHistory.push(0);
+      }
+
+      memHistory.shift();
+      drawSparkline(document.getElementById("memChart"), memHistory, 100);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      clockEl.textContent = now.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: !use24Hour
+      });
+    }
+
+    function updateMetrics() {
+      document.getElementById("sys-viewport").textContent = `${window.innerWidth} x ${window.innerHeight}`;
+    }
+
+    updateNetworkStatus();
+    initBatteryMonitor();
+    updateClock();
+    updateMetrics();
+    sampleCpuAndMemory();
+
+    setInterval(updateClock, 1000);
+    setInterval(sampleCpuAndMemory, 1000);
+    window.addEventListener("resize", updateMetrics);
+  </script>
+</body>
+</html>
